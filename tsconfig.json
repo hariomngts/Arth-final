@@ -1,0 +1,20 @@
+{
+  "extends": "@tsconfig/react-native/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react",
+    "baseUrl": ".",
+    "esModuleInterop": true,
+    "paths": {
+      /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. */
+      "*": ["src/*"],
+      "@app/*": ["src/*"],
+      "@api/*": ["./src/api/*"],
+      "@config/*": ["./src/config/*"],
+      "@assets/*": ["./src/assets/*"],
+      "@reduxstore/*": ["./src/redux/*"],
+      "@themes/*": ["./src/themes/*"],
+      "@service/*": ["./src/service/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
