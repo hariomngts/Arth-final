@@ -166,6 +166,7 @@ const Home = () => {
             autoplayTimeout={2}
             loop={true}
             index={0}
+            paginationStyle={{ bottom: 0 }}
             // showsPagination
           >
             <Pressable
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: vw(14),
-    height: normalize(33),
+    height: normalize(38),
     width: vw(280),
     borderRadius: normalize(10),
     borderColor: Color.textBlue,
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     fontWeight: '400',
     backgroundColor: Color.white,
-    paddingBottom: Platform.OS === 'android' ? vw(6) : vw(0),
+    paddingBottom: Platform.OS === 'android' ? vw(8) : vw(0),
   },
   header: {
     flexDirection: 'row',
@@ -266,7 +267,7 @@ const styles = StyleSheet.create({
   },
 
   plansCard: {
-    height: vh(150),
+    height: vh(175),
     width: vw(378),
     padding: vw(3),
   },
