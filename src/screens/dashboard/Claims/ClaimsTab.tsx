@@ -107,7 +107,7 @@ const ClaimsTab = () => {
               style={styles.cardIcon}
             />
 
-            <Column gap={vw(5)} style={{ flex: 1 }}>
+            <Column gap={vw(5)} style={{ flex: 1, flexWrap: 'wrap' }}>
               <Text
                 style={[
                   styles.titleText,
@@ -180,6 +180,7 @@ const styles = StyleSheet.create({
     fontSize: vw(14),
     fontWeight: '400',
     color: '#5F5F5F',
+    maxWidth: '98%',
   },
   arrowStyle: {
     height: vw(24),
