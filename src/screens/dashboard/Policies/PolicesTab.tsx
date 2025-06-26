@@ -170,7 +170,7 @@ const PolicesTab = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View>
-        <GeneralHeader label="Assistance Program" hideBackButton />
+        {/* <GeneralHeader label="Assistance Program" hideBackButton /> */}
 
         <View style={styles.header}>
           <TouchableOpacity activeOpacity={0.7}>
@@ -253,7 +253,7 @@ const PolicesTab = () => {
         </ScrollView>
 
         <View style={styles.main}>
-          <Column marginTop={vh(50)} gap={vh(20)}>
+          <Column gap={vh(20)}>
             {!!sub?.subscriptionTableId && (
               <H4>
                 {sub?.status === "Active plan" ? "Active plan" : "Under Review"}
