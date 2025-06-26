@@ -23,6 +23,7 @@ export const SCREEN_NAMES = {
   EditProfile: 'EditProfile',
   SelectResumeTheme: 'SelectResumeTheme',
   ClaimRequest: 'ClaimRequest',
+  ClaimRequestSubmit: 'ClaimRequestSubmit',
   RequestHistory: 'RequestHistory',
   Notifications: 'Notifications',
   AddProject: 'AddProject',

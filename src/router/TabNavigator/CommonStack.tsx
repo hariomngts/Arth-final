@@ -11,6 +11,7 @@ import ReportIssue from 'screens/dashboard/Account/ReportIssue';
 import SelectResumeTheme from 'screens/dashboard/Account/SelectResumeTheme';
 import Setting from 'screens/dashboard/Account/Setting';
 import ClaimRequest from 'screens/dashboard/Claims/ClaimRequest';
+import ClaimRequestSubmit from 'screens/dashboard/Claims/ClaimRequestSubmit';
 import RequestHistory from 'screens/dashboard/Claims/RequestHistory';
 import Notifications from 'screens/dashboard/Home/Notifications';
 import PlanInformation from 'screens/dashboard/Home/PlanInformation';
@@ -38,6 +39,7 @@ const CommonStack = () => {
         component={SelectResumeTheme}
       />
       <Stack.Screen name={SCREEN_NAMES.ClaimRequest} component={ClaimRequest} />
+      <Stack.Screen name={SCREEN_NAMES.ClaimRequestSubmit} component={ClaimRequestSubmit} />
       <Stack.Screen
         name={SCREEN_NAMES.RequestHistory}
         component={RequestHistory}

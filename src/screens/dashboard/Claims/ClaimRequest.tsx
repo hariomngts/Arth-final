@@ -1,12 +1,12 @@
-import {useNavigation} from '@react-navigation/native';
-import {uploadFile} from 'apiServices/apiServices';
-import {postClaimRequest} from 'apiServices/modules/claimsApi';
-import {ICONS} from 'assets';
-import axios from 'axios';
-import {BaseButton} from 'components/Button';
-import {GeneralHeader} from 'components/Header';
-import {BaseInput, TextInputField} from 'components/Inputs';
-import {showErrorToast} from 'components/Toast';
+import { useNavigation } from "@react-navigation/native";
+import { uploadFile } from "apiServices/apiServices";
+import { postClaimRequest } from "apiServices/modules/claimsApi";
+import { ICONS } from "assets";
+import axios from "axios";
+import { BaseButton } from "components/Button";
+import { GeneralHeader } from "components/Header";
+import { BaseInput, TextInputField } from "components/Inputs";
+import { showErrorToast } from "components/Toast";
 import {
   Column,
   H5,
@@ -17,29 +17,35 @@ import {
   Spacer,
   Svg,
   Touchable,
-} from 'primitives';
-import React, {useCallback, useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import DocumentPicker, {types} from 'react-native-document-picker';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useDispatch} from 'react-redux';
-import {SCREEN_NAMES} from 'router/ScreenNames';
-import {useTypedSelector} from 'store';
-import {submitClaimRequest} from 'store/slices/claims/action';
-import Color from 'themes/colors';
-import {vh, vw} from 'themes/metrics';
+} from "primitives";
+import React, { useCallback, useState } from "react";
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import DocumentPicker, { types } from "react-native-document-picker";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useDispatch } from "react-redux";
+import { SCREEN_NAMES } from "router/ScreenNames";
+import { useTypedSelector } from "store";
+import { submitClaimRequest } from "store/slices/claims/action";
+import Color from "themes/colors";
+import { vh, vw } from "themes/metrics";
 
 const ClaimRequest = () => {
-  const navigation = useNavigation();
-  const {userId} = useTypedSelector(state => state.userReducer);
-  const {token} = useTypedSelector(store => store.authReducer);
+  const navigation: any = useNavigation();
+  const { userId } = useTypedSelector((state) => state.userReducer);
+  const { token } = useTypedSelector((store) => store.authReducer);
   const [document, setDocument] = useState([]);
   const [formData, setFormData] = useState({
-    reason: '',
-    name: '',
-    phonenumber: '',
-    description: '',
+    reason: "",
+    name: "",
+    phonenumber: "",
+    description: "",
   });
   const [error, setError] = useState<any>({
     reason: false,
@@ -52,7 +58,7 @@ const ClaimRequest = () => {
   };
   const handleOnChange = (text: string, type: string) => {
     switch (type) {
-      case 'reason':
+      case "reason":
         setFormData((prevState: any) => ({
           ...prevState,
           [type]: text,
@@ -62,7 +68,7 @@ const ClaimRequest = () => {
           nameError: validateValues(text),
         }));
         break;
-      case 'name':
+      case "name":
         setFormData((prevState: any) => ({
           ...prevState,
           [type]: text,
@@ -72,7 +78,7 @@ const ClaimRequest = () => {
           holderNameError: validateValues(text),
         }));
         break;
-      case 'phonenumber':
+      case "phonenumber":
         setFormData((prevState: any) => ({
           ...prevState,
           [type]: text,
@@ -82,7 +88,7 @@ const ClaimRequest = () => {
           accountNumberError: validateValues(text),
         }));
         break;
-      case 'description':
+      case "description":
         setFormData((prevState: any) => ({
           ...prevState,
           [type]: text,
@@ -99,35 +105,35 @@ const ClaimRequest = () => {
   };
 
   const uploadFile = async (file: any, id: number) => {
-    console.log('uploadFile', file);
+    console.log("uploadFile", file);
     try {
       const formData = new FormData();
-      formData.append('file', {
+      formData.append("file", {
         uri: file?.[0].uri,
         name: file?.[0]?.name,
         // type: 'application/pdf',
       });
-      console.log('formData', formData);
+      console.log("formData", formData);
       const response = await axios.post(
-        'https://arth-api.ngtsindore.com/insureus/s3/upload/file',
+        "https://arth-api.ngtsindore.com/insureus/s3/upload/file",
         formData,
         {
           headers: {
-            'Content-Type': 'multipart/form-data',
+            "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${token}`,
           },
-        },
+        }
       );
-      console.log('response', response);
+      console.log("response", response);
       if (response) {
         let temp = [...document];
-        temp.push({documentId: response?.data, name: file?.[0]?.name});
+        temp.push({ documentId: response?.data, name: file?.[0]?.name });
         setDocument(temp);
       }
-      console.log('File uploaded successfully:', response.data, response);
+      console.log("File uploaded successfully:", response.data, response);
     } catch (error: any) {
-      showErrorToast({label: 'Error', description: error.message});
-      console.error('Error uploading file:', error);
+      showErrorToast({ label: "Error", description: error.message });
+      console.error("Error uploading file:", error);
     }
   };
 
@@ -137,15 +143,15 @@ const ClaimRequest = () => {
   const openPdfPicker = useCallback(async (id: number) => {
     try {
       const file = await DocumentPicker.pick({
-        presentationStyle: 'fullScreen',
+        presentationStyle: "fullScreen",
         type: [types.allFiles],
         allowMultiSelection: false,
       });
 
-      console.log('file ', file);
+      console.log("file ", file);
       uploadFile(file, id);
     } catch (error) {
-      console.log('Error ~ openPdfPicker', error);
+      console.log("Error ~ openPdfPicker", error);
     }
   }, []);
 
@@ -162,7 +168,7 @@ const ClaimRequest = () => {
         userId: userId,
       },
       documents: document.map((item: any) => {
-        return {documentId: item.documentId};
+        return { documentId: item.documentId };
       }),
     };
 
@@ -170,14 +176,14 @@ const ClaimRequest = () => {
     dispatch(
       submitClaimRequest({
         params: payload,
-        success: res => {
+        success: (res) => {
           console.log(res);
           navigation.goBack();
         },
-        failure: err => {
+        failure: (err) => {
           console.log(err);
         },
-      }),
+      })
     );
   };
   return (
@@ -188,7 +194,8 @@ const ClaimRequest = () => {
       <KeyboardAwareScrollView
         contentContainerStyle={styles.innerContainer}
         showsVerticalScrollIndicator={false}
-        keyboardDismissMode="interactive">
+        keyboardDismissMode="interactive"
+      >
         <Spacer largest />
         <H6>Reason of Relief Request</H6>
         <Spacer />
@@ -202,7 +209,7 @@ const ClaimRequest = () => {
             borderRadius: vw(10),
             height: vh(65),
           }}
-          onChangeText={res => handleOnChange(res, 'reason')}
+          onChangeText={(res) => handleOnChange(res, "reason")}
         />
         <Spacer large />
         <H6>Relief Request By</H6>
@@ -218,7 +225,7 @@ const ClaimRequest = () => {
             marginBottom: vh(18),
             height: vh(65),
           }}
-          onChangeText={res => handleOnChange(res, 'name')}
+          onChangeText={(res) => handleOnChange(res, "name")}
         />
         <TextInputField
           value={formData.phonenumber}
@@ -231,7 +238,7 @@ const ClaimRequest = () => {
             marginBottom: vh(18),
             height: vh(65),
           }}
-          onChangeText={res => handleOnChange(res, 'phonenumber')}
+          onChangeText={(res) => handleOnChange(res, "phonenumber")}
         />
         <TextInputField
           value={formData.description}
@@ -244,7 +251,7 @@ const ClaimRequest = () => {
             marginBottom: vh(18),
             height: vh(65),
           }}
-          onChangeText={res => handleOnChange(res, 'description')}
+          onChangeText={(res) => handleOnChange(res, "description")}
         />
         <Spacer />
         <H6>Upload Documents </H6>
@@ -260,17 +267,18 @@ const ClaimRequest = () => {
                   borderRadius: vw(10),
                   marginBottom: vh(18),
                   height: vh(65),
-                  alignItems: 'center',
-                  flexDirection: 'row',
+                  alignItems: "center",
+                  flexDirection: "row",
                   paddingHorizontal: vw(14),
                   gap: vw(10),
-                }}>
+                }}
+              >
                 <Image
                   source={ICONS.pdf}
-                  style={{height: vw(24), width: vw(24)}}
+                  style={{ height: vw(24), width: vw(24) }}
                 />
                 <Spacer />
-                <H6>{item?.name || 'documnet'}</H6>
+                <H6>{item?.name || "documnet"}</H6>
               </Row>
             );
           })}
@@ -284,14 +292,15 @@ const ClaimRequest = () => {
             borderRadius: vw(10),
             marginBottom: vh(18),
             height: vh(65),
-            alignItems: 'center',
-            flexDirection: 'row',
+            alignItems: "center",
+            flexDirection: "row",
             paddingHorizontal: vw(14),
             gap: vw(10),
-          }}>
+          }}
+        >
           <Svg
             Component={ICONS.upload_file}
-            style={{height: vw(24), width: vw(24)}}
+            style={{ height: vw(24), width: vw(24) }}
           />
 
           <H6 color={Color.grey}>Upload Documents</H6>
@@ -316,12 +325,33 @@ const ClaimRequest = () => {
           }}
         /> */}
       </KeyboardAwareScrollView>
-      <Column paddingHorizontal={vw(24)}>
+      <Column
+        paddingHorizontal={vw(24)}
+        paddingBottom={Platform.OS === "ios" ? vh(0) : vh(24)}
+      >
         <BaseButton
           title="Submit"
           fontSize={vw(20)}
           bold
-          onPress={onPresSubmit}
+          // onPress={onPresSubmit}
+          onPress={() => {
+            if (
+              formData.reason &&
+              formData.name &&
+              formData.phonenumber &&
+              formData.description
+              // document.length > 0
+            ) {
+              navigation.navigate(SCREEN_NAMES.CommonStack, {
+                screen: SCREEN_NAMES.ClaimRequestSubmit,
+              });
+            } else {
+              showErrorToast({
+                label: "Error",
+                description: "Please fill all the fields and upload documents",
+              });
+            }
+          }}
         />
       </Column>
     </SafeAreaView>
@@ -341,7 +371,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: vw(28),
-    fontWeight: '600',
+    fontWeight: "600",
     marginLeft: vw(23),
   },
 });
