@@ -8,6 +8,7 @@ import EditProfile from 'screens/dashboard/Account/EditProfile';
 import FAQs from 'screens/dashboard/Account/FAQs';
 import PaymentHistory from 'screens/dashboard/Account/PaymentHistory';
 import ReportIssue from 'screens/dashboard/Account/ReportIssue';
+import ResumeDetails from 'screens/dashboard/Account/ResumeDetails';
 import SelectResumeTheme from 'screens/dashboard/Account/SelectResumeTheme';
 import Setting from 'screens/dashboard/Account/Setting';
 import ClaimRequest from 'screens/dashboard/Claims/ClaimRequest';
@@ -30,6 +31,7 @@ const CommonStack = () => {
       }}>
       <Stack.Screen name={SCREEN_NAMES.Setting} component={Setting} />
       <Stack.Screen name={SCREEN_NAMES.EditProfile} component={EditProfile} />
+      <Stack.Screen name={SCREEN_NAMES.ResumeDetails} component={ResumeDetails} />
       <Stack.Screen
         name={SCREEN_NAMES.ChangePassword}
         component={ChangePassword}

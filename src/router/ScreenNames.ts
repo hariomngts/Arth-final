@@ -27,6 +27,7 @@ export const SCREEN_NAMES = {
   RequestHistory: 'RequestHistory',
   Notifications: 'Notifications',
   AddProject: 'AddProject',
+  ResumeDetails: 'ResumeDetails',
   FAQs: 'FAQs',
   ExtraCharges: 'ExtraCharges',
   PaymentHistory: 'PaymentHistory',

@@ -20,7 +20,11 @@ import {logoutUser} from 'store/slices/auth/authSlice';
 import Color from 'themes/colors';
 import {vh, vw} from 'themes/metrics';
 
-const Setting = () => {
+type SettingProps = {
+  ref?: React.Ref<any>;
+};
+
+const Setting = ({ref}: SettingProps) => {
   const navigation = useNavigation<any>();
   const dispatch = useTypedDispatch();
 
@@ -36,6 +40,15 @@ const Setting = () => {
   };
 
   const RenderListData = [
+    {
+      title: 'Resume Details',
+      icon: ICONS.security,
+      onPress: () => {
+        navigation.navigate(SCREEN_NAMES.CommonStack, {
+          screen: SCREEN_NAMES.ResumeDetails,
+        });
+      },
+    },
     {
       title: 'Change Password',
       icon: ICONS.security,
@@ -91,8 +104,6 @@ const Setting = () => {
   ];
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Color.white}}>
-      <GeneralHeader label={'Settings'} />
-      <Spacer />
       {RenderListData.map((item, index) => (
         <TouchableOpacity
           activeOpacity={0.7}
@@ -121,7 +132,7 @@ const Setting = () => {
           />
         </TouchableOpacity>
       ))}
-      <View style={{height: vh(400)}} />
+      <View />
       {RenderBottomList.map((item, index) => (
         <TouchableOpacity
           onPress={item.onPress}

@@ -10,7 +10,7 @@ import {vw} from 'themes/metrics';
 
 const Notifications = () => {
   const {notification} = useTypedSelector(state => state.userReducer);
-
+  console.log('notification', notification);
   const renderItem = ({item}: any) => {
     return (
       <Row {...styles.itemView} marginBottom={vw(10)}>
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: vw(10),
     paddingHorizontal: vw(16),
-    backgroundColor: Color.lightGrey,
+    // backgroundColor: Color.lightGrey,
   },
   listContainer: {
     flexGrow: 1,
