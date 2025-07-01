@@ -53,6 +53,7 @@ const AddSkills = ({ addSkills }: any) => {
           label="Experience using skill"
           placeholder="How long have you used the skill for (In years)"
           onChangeText={(res) => handleOnChange(res, "experinece")}
+          keyboardType="numeric"
           textContainerStyle={{
             backgroundColor: Color.white,
             height: vw(80),

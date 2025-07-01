@@ -337,7 +337,7 @@ const EditProfile = () => {
           <TextInputField
             value={details.bio}
             multiline={true}
-            maxLength={400}
+            maxLength={180}
             label="Bio"
             ref={ref => {
               inputRefs.current[3] = ref;

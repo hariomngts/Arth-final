@@ -1,9 +1,10 @@
-import {ICONS} from 'assets';
-import {BaseButton} from 'components/Button';
-import CustomCard from 'components/Cards/CustomCard/CustomCard';
-import Card from 'components/Cards/RequestClaimCard';
-import CustomBottomSheet from 'components/CustomBottomSheet/CustomBottomSheet';
-import {GeneralHeader} from 'components/Header';
+import { useNavigation } from "@react-navigation/native";
+import { ICONS } from "assets";
+import { BaseButton } from "components/Button";
+import CustomCard from "components/Cards/CustomCard/CustomCard";
+import Card from "components/Cards/RequestClaimCard";
+import CustomBottomSheet from "components/CustomBottomSheet/CustomBottomSheet";
+import { GeneralHeader } from "components/Header";
 import {
   Column,
   H5,
@@ -16,35 +17,105 @@ import {
   Spacer,
   Svg,
   Touchable,
-} from 'primitives';
-import React, {memo, useEffect, useRef, useState} from 'react';
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useDispatch} from 'react-redux';
-import {useTypedSelector} from 'store';
-import {ClaimDataModal} from 'store/slices/claims/@types';
-import {getClaimRequestAction} from 'store/slices/claims/action';
-import Color from 'themes/colors';
-import {vw} from 'themes/metrics';
-import {CLAIMS_STATUS} from 'utils/enum';
+} from "primitives";
+import React, { memo, useEffect, useRef, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useDispatch } from "react-redux";
+import { SCREEN_NAMES } from "router/ScreenNames";
+import { useTypedSelector } from "store";
+import type { AppDispatch } from "store"; // Make sure AppDispatch is exported from your store
+import { ClaimDataModal } from "store/slices/claims/@types";
+import { getClaimRequestAction } from "store/slices/claims/action";
+import Color from "themes/colors";
+import { vw } from "themes/metrics";
+import { CLAIMS_STATUS } from "utils/enum";
 
 const RequestHistory = () => {
-  const {userId} = useTypedSelector(state => state.userReducer);
+  const navigation = useNavigation();
+  const pdfs = [
+    {
+      name: "Relief Document",
+      url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    },
+    {
+      name: "Aadhar Proof",
+      url: "https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf",
+    },
+  ];
+
+  // Sample data for claimListData
+  //   const claimListData = [
+  //   {
+  //     claimId: '1',
+  //     createDate: '21/05/2024',
+  //     name: 'Anish Kulkarni',
+  //     claimStatus: 'UNDER_REVIEW',
+  //   },
+  //   {
+  //     claimId: '2',
+  //     createDate: '19/05/2024',
+  //     name: 'Priya Sharma',
+  //     claimStatus: 'APPROVED',
+  //   },
+  //   {
+  //     claimId: '3',
+  //     createDate: '17/05/2024',
+  //     name: 'Raj Verma',
+  //     claimStatus: 'REJECTED',
+  //   },
+  //   {
+  //     claimId: '4',
+  //     createDate: '15/05/2024',
+  //     name: 'Nikhil Tiwari',
+  //     claimStatus: 'SUBMITTED',
+  //   },
+  // ];
+
+  const claimListData = [
+    {
+      claimId: "1",
+      createDate: "21/05/2024",
+      name: "Anish Kulkarni",
+      claimStatus: "UNDER_REVIEW",
+      pdfs: [
+        {
+          name: "Relief Document",
+          url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        },
+        {
+          name: "Aadhar Proof",
+          url: "https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf",
+        },
+      ],
+    },
+    // add more items as needed...
+  ];
+
+  const { userId } = useTypedSelector((state) => state.userReducer);
   const bottomSheetRef = useRef<any>(null);
-  const dispatch = useDispatch();
-  const [claimList, setClaimList] = useState([]);
+  const dispatch: AppDispatch = useDispatch();
+  const [claimList, setClaimList] = useState<any[]>([]);
   useEffect(() => {
     dispatch(
       getClaimRequestAction({
-        params: {userId: userId},
-        success: res => {
-          console.log('res==>>', res);
+        params: { userId: userId },
+        success: (res: any) => {
+          console.log("res==>>", res);
           setClaimList(res);
         },
-        failure: err => {},
-      }),
+        failure: (err: any) => {
+          console.error("Error fetching claim requests:", err);
+        },
+      })
     );
-  }, []);
+  }, [dispatch, userId]);
 
   // const claim: ClaimDataModal = [
   //   {
@@ -76,7 +147,7 @@ const RequestHistory = () => {
   const renderCurrentRequest = () => {
     const [showFullText, setShowFullText] = React.useState(false);
     const toggleShowFullText = () => {
-      setShowFullText(prev => !prev);
+      setShowFullText((prev) => !prev);
     };
     return (
       <View style={styles.fullCardStyle}>
@@ -86,7 +157,7 @@ const RequestHistory = () => {
         <H5 semibold>Reason of the Relief Request</H5>
         <Row>
           <Svg Component={ICONS.calendar} style={styles.calendarIcon} />
-          <Text style={[styles.subTitleText]}>{'21/05/2024'}</Text>
+          <Text style={[styles.subTitleText]}>{"21/05/2024"}</Text>
         </Row>
         <Row>
           <H8 semibold>Relief Request by:</H8>
@@ -102,10 +173,10 @@ const RequestHistory = () => {
           <H8 semibold>Description:</H8>
           <Spacer smallest />
           <H8>
-            {showFullText ? sampleText : sampleText.slice(0, 150) + '...'}
-            {'  '}
+            {showFullText ? sampleText : sampleText.slice(0, 150) + "..."}
+            {"  "}
             <H8 color={Color.textBlue} underline onPress={toggleShowFullText}>
-              {showFullText ? 'Show Less' : 'View All'}
+              {showFullText ? "Show Less" : "View All"}
             </H8>
           </H8>
         </Column>
@@ -157,9 +228,10 @@ const RequestHistory = () => {
             alignItems="center"
             alignSelf="center"
             marginTop={vw(15)}
-            gap={vw(10)}>
+            gap={vw(10)}
+          >
             <Svg Component={ICONS.iInfo} style={styles.infoIcon} />
-            <H8 color={Color.textBlue}>Cancellation available by 24 hrs</H8>
+            <H8 color={Color.textBlue}>Cancellation upto 24 hrs</H8>
           </Row>
         </Column>
       </View>
@@ -179,8 +251,8 @@ const RequestHistory = () => {
         <Spacer />
         <H6 semibold>Past Requests</H6>
         <FlatList
-          data={claimList}
-          renderItem={({item}) => <Card {...item} />}
+          data={claimListData}
+          renderItem={({ item }) => <Card {...item} />}
           keyExtractor={(item, index) => index.toString()}
         />
         <CustomBottomSheet ref={bottomSheetRef} height={vw(400)}>
@@ -189,7 +261,8 @@ const RequestHistory = () => {
               alignSelf="center"
               fontSize={vw(25)}
               semibold
-              color={Color.textBlue}>
+              color={Color.textBlue}
+            >
               Reason of Rejection
             </H6>
             <Column gap={vw(20)}>
@@ -198,7 +271,7 @@ const RequestHistory = () => {
                 <H8 marginBottom={vw(10)}>Date of Relief Request</H8>
                 <Row>
                   <Svg Component={ICONS.calendar} style={styles.calendarIcon} />
-                  <Text style={[styles.subTitleText]}>{'21/05/2024'}</Text>
+                  <Text style={[styles.subTitleText]}>{"21/05/2024"}</Text>
                 </Row>
               </Column>
               <Row>
@@ -236,24 +309,24 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: vw(28),
-    fontWeight: '600',
+    fontWeight: "600",
     marginLeft: vw(23),
     color: Color.black,
   },
   titleText: {
     fontSize: vw(16),
-    fontWeight: '700',
+    fontWeight: "700",
     color: Color.black,
   },
   subTitleText: {
     fontSize: vw(14),
-    fontWeight: '400',
-    color: '#5F5F5F',
+    fontWeight: "400",
+    color: "#5F5F5F",
   },
   arrowStyle: {
     height: vw(24),
     width: vw(24),
-    position: 'absolute',
+    position: "absolute",
     right: vw(18),
   },
   fullCardStyle: {
@@ -264,13 +337,13 @@ const styles = StyleSheet.create({
     backgroundColor: Color.grey4,
   },
   cardStyle: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: vw(14),
-    alignItems: 'center',
+    alignItems: "center",
     marginVertical: vw(20),
     backgroundColor: Color.grey4,
     padding: vw(12),
-    width: '100%',
+    width: "100%",
     borderRadius: vw(10),
   },
   cardIcon: {
@@ -287,7 +360,7 @@ const styles = StyleSheet.create({
     width: vw(26),
   },
   messageIconContainer: {
-    position: 'absolute',
+    position: "absolute",
     top: vw(20),
     right: vw(20),
   },

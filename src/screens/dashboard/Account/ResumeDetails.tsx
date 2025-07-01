@@ -31,8 +31,9 @@ type Props = {};
 
 const ResumeDetails = (props: Props) => {
   const navigation = useNavigation<any>();
-  const { name, userId, resumeDetails, documents } =
-    useTypedSelector((state) => state.userReducer);
+  const { name, userId, resumeDetails, documents } = useTypedSelector(
+    (state) => state.userReducer
+  );
   const [resumeId, setResumeId] = useState<any>("");
   const bottomSheetRef = useRef<any>(null);
   const bottomSheetRef1 = useRef<any>(null);
@@ -300,63 +301,63 @@ const ResumeDetails = (props: Props) => {
     }));
   };
 
-   const deleteSkillsSet = (index: number, index1: number) => {
-      console.log(index, index1);
-      console.log(skills);
-      console.log({
+  const deleteSkillsSet = (index: number, index1: number) => {
+    console.log(index, index1);
+    console.log(skills);
+    console.log({
+      categoryId: skills[index].id,
+      skills: [{ skillId: skills[index].skillsSets[index1].skillId }],
+    });
+    dispatch(
+      deleteSkillAction({
         categoryId: skills[index].id,
-        skills: [{skillId: skills[index].skillsSets[index1].skillId}],
+        skills: [{ skillId: skills[index].skillsSets[index1].skillId }],
+      })
+    )
+      .unwrap()
+      .then((res: any) => {
+        const newState = [...skills[index].skillsSets];
+        newState.splice(index1, 1);
+        const newState1 = [...skills];
+        newState1[index].skillsSets = newState;
+        setSkills(newState1);
       });
-      dispatch(
-        deleteSkillAction({
-          categoryId: skills[index].id,
-          skills: [{skillId: skills[index].skillsSets[index1].skillId}],
-        }),
-      )
-        .unwrap()
-        .then((res: any) => {
-          const newState = [...skills[index].skillsSets];
-          newState.splice(index1, 1);
-          const newState1 = [...skills];
-          newState1[index].skillsSets = newState;
-          setSkills(newState1);
-        });
-    };
-  
-    const deleteSkills = (index: number, item: any) => {
-      dispatch(
-        deleteCategoryAction({
-          categoryId: item?.id,
-        }),
-      )
-        .unwrap()
-        .then((res: any) => {
-          const newState = [...skills];
-          newState.splice(index, 1);
-          setSkills(newState);
-        });
-    };
-  
-    const deleteQualification = (index: number) => {
-      dispatch(
-        deleteQualificationAction({qualificationId: qualifications[index].id}),
-      )
-        .unwrap()
-        .then((res: any) => {
-          const newState = [...qualifications];
-          newState.splice(index, 1);
-          setQualifications(newState);
-        });
-    };
-    const deleteProject = (index: number) => {
-      dispatch(deleteProjectAction({projectId: projects[index].id}))
-        .unwrap()
-        .then((res: any) => {
-          const newState = [...projects];
-          newState.splice(index, 1);
-          setProjects(newState);
-        });
-    };
+  };
+
+  const deleteSkills = (index: number, item: any) => {
+    dispatch(
+      deleteCategoryAction({
+        categoryId: item?.id,
+      })
+    )
+      .unwrap()
+      .then((res: any) => {
+        const newState = [...skills];
+        newState.splice(index, 1);
+        setSkills(newState);
+      });
+  };
+
+  const deleteQualification = (index: number) => {
+    dispatch(
+      deleteQualificationAction({ qualificationId: qualifications[index].id })
+    )
+      .unwrap()
+      .then((res: any) => {
+        const newState = [...qualifications];
+        newState.splice(index, 1);
+        setQualifications(newState);
+      });
+  };
+  const deleteProject = (index: number) => {
+    dispatch(deleteProjectAction({ projectId: projects[index].id }))
+      .unwrap()
+      .then((res: any) => {
+        const newState = [...projects];
+        newState.splice(index, 1);
+        setProjects(newState);
+      });
+  };
 
   const addSkills = (newSkill: any) => {
     setSkills((prevState) => [...prevState, newSkill]);
@@ -456,6 +457,7 @@ const ResumeDetails = (props: Props) => {
           </Pressable>
           {qualifications.map((item: any, index: number) => (
             <Column
+              key={index}
               marginTop={vw(8)}
               backgroundColor={Color.bluishGrey}
               gap={vw(8)}
@@ -464,7 +466,7 @@ const ResumeDetails = (props: Props) => {
             >
               <Row justifyContent="space-between">
                 <Row gap={vw(4)}>
-            <ICONS.business
+                  <ICONS.business
                     style={{
                       height: vw(18),
                       width: vw(18),
@@ -487,7 +489,7 @@ const ResumeDetails = (props: Props) => {
                       backgroundColor: Color.blue,
                     }}
                   />
-            <ICONS.blue_calendar
+                  <ICONS.blue_calendar
                     style={{
                       height: vw(15),
                       width: vw(15),
@@ -504,7 +506,7 @@ const ResumeDetails = (props: Props) => {
                   </Text>
                 </Row>
                 <Pressable onPress={() => deleteQualification(index)}>
-            <ICONS.trash
+                  <ICONS.trash
                     style={{
                       height: vw(20),
                       width: vw(20),
@@ -798,6 +800,7 @@ const ResumeDetails = (props: Props) => {
           </Pressable>
           {skills.map((item: any, index: number) => (
             <Column
+              key={index}
               marginTop={vw(8)}
               backgroundColor={Color.bluishGrey}
               gap={vw(8)}
@@ -1075,7 +1078,7 @@ const ResumeDetails = (props: Props) => {
         <CustomBottomSheet ref={bottomSheetRef} height={vw(500)}>
           <AddSkills addSkills={addSkills} />
         </CustomBottomSheet>
-        <CustomBottomSheet ref={bottomSheetRef2} height={vw(500)}>
+        <CustomBottomSheet ref={bottomSheetRef2} height={vw(570)}>
           <AddQualification addQualification={addQualification} />
         </CustomBottomSheet>
         <CustomBottomSheet
