@@ -92,6 +92,7 @@ const AddQualification = ({ addQualification }: any) => {
           placeholder="Enter the title of degree, certification or diploma"
           onChangeText={(res) => handleOnChange(res, "degreeName")}
           textContainerStyle={{
+            paddingTop: vw(8),
             backgroundColor: Color.white,
             height: vw(80),
             borderWidth: 1,
@@ -105,6 +106,7 @@ const AddQualification = ({ addQualification }: any) => {
           placeholder="Enter the grade achieved"
           onChangeText={(res) => handleOnChange(res, "grade")}
           textContainerStyle={{
+            paddingTop: vw(8),
             backgroundColor: Color.white,
             height: vw(60),
             borderWidth: 1,
@@ -126,7 +128,7 @@ const AddQualification = ({ addQualification }: any) => {
             value={details.endDate}
             label="End Date"
             placeholder="Select end date"
-          placeholderTextColor={Color.grey8}
+            placeholderTextColor={Color.grey8}
             editable={false}
             onPressIn={() => openDatePicker("endDate")}
             textContainerStyle={styles.inputBox}
@@ -154,6 +156,7 @@ export default AddQualification;
 
 const styles = StyleSheet.create({
   inputBox: {
+    paddingTop: vw(8),
     backgroundColor: Color.white,
     height: vw(60),
     borderWidth: 1,

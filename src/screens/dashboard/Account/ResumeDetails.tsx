@@ -191,6 +191,57 @@ const ResumeDetails = (props: Props) => {
     );
   };
 
+  const isChanged = () => {
+    if (!resumeDetails) return false;
+
+    const hasBasicChanges =
+      details.name !== resumeDetails.name ||
+      details.about !== resumeDetails.about ||
+      details.contact !== resumeDetails.contact ||
+      details.instagram !== resumeDetails.instagram ||
+      details.linkedIn !== resumeDetails.linkedIn ||
+      details.twitter !== resumeDetails.twitter ||
+      details.git !== resumeDetails.githubLink;
+
+    const hasSkillsChanged = skills.length !== resumeDetails.categories?.length;
+
+    const hasQualificationsChanged =
+      qualifications.length !== resumeDetails.qualifications?.length;
+
+    const hasProjectsChanged =
+      projects.length !== resumeDetails.project?.length;
+
+    return (
+      hasBasicChanges ||
+      hasSkillsChanged ||
+      hasQualificationsChanged ||
+      hasProjectsChanged
+    );
+  };
+
+  const isFormComplete = () => {
+    const requiredFields = [
+      details.name,
+      details.about,
+      details.contact,
+      details.git,
+      details.linkedIn,
+      details.twitter,
+      details.instagram,
+    ];
+
+    const areSkillsFilled = skills.length > 0;
+    const areQualificationsFilled = qualifications.length > 0;
+    const areProjectsFilled = projects.length > 0;
+
+    return (
+      requiredFields.every((val) => val && val.trim() !== "") &&
+      areSkillsFilled &&
+      areQualificationsFilled &&
+      areProjectsFilled
+    );
+  };
+
   const onPressUpdate = () => {
     let payload: any = {};
 
@@ -927,6 +978,7 @@ const ResumeDetails = (props: Props) => {
             label="Name"
             onChangeText={(res) => handleOnChange(res, "name")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -949,6 +1001,7 @@ const ResumeDetails = (props: Props) => {
             label="About"
             onChangeText={(res) => handleOnChange(res, "about")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -975,7 +1028,10 @@ const ResumeDetails = (props: Props) => {
             icon={ICONS.editIcon}
             label="contact"
             onChangeText={(res) => handleOnChange(res, "contact")}
+            keyboardType="phone-pad"
+            maxLength={10}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -998,6 +1054,7 @@ const ResumeDetails = (props: Props) => {
             label="Github Link"
             onChangeText={(res) => handleOnChange(res, "git")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -1020,6 +1077,7 @@ const ResumeDetails = (props: Props) => {
             label="LinkedIn"
             onChangeText={(res) => handleOnChange(res, "linkedIn")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -1042,6 +1100,7 @@ const ResumeDetails = (props: Props) => {
             label="Twitter"
             onChangeText={(res) => handleOnChange(res, "twitter")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -1064,6 +1123,7 @@ const ResumeDetails = (props: Props) => {
             label="Instagram"
             onChangeText={(res) => handleOnChange(res, "instagram")}
             textContainerStyle={{
+              paddingTop: vw(10),
               backgroundColor: Color.white,
               height: vw(60),
               borderWidth: 1,
@@ -1089,13 +1149,12 @@ const ResumeDetails = (props: Props) => {
           marginTop={vw(20)}
           marginBottom={Platform.OS === "android" ? vw(20) : -vh(20)}
         >
-          {!!resumeId ? (
+          {resumeId && isChanged() && (
             <BaseButton title="Update" onPress={onPressUpdate} />
-          ) : (
-            <BaseButton title="Save" onPress={onPressContinue} />
           )}
+          {!resumeId && <BaseButton title="Save" onPress={onPressContinue} />}
 
-          {!!resumeId && (
+          {resumeId && isFormComplete() && (
             <Pressable
               style={{ marginTop: vw(20), alignSelf: "center" }}
               onPress={() =>
@@ -1105,8 +1164,7 @@ const ResumeDetails = (props: Props) => {
               }
             >
               <H6 bold color="#5166E9">
-                {" "}
-                View portfolio{" "}
+                View portfolio
               </H6>
             </Pressable>
           )}

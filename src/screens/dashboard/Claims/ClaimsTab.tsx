@@ -49,7 +49,7 @@ const ClaimsTab = () => {
         });
       },
       icon: ICONS.flagIcon,
-      title: 'Submit Relief Request request',
+      title: 'Submit Relief Request',
       subTitle: 'Relief Request your Workforce Aid Trust effortlessly',
     },
     {

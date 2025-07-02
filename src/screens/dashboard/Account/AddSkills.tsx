@@ -41,6 +41,7 @@ const AddSkills = ({ addSkills }: any) => {
           placeholder="Enter the Title of skill"
           onChangeText={(res) => handleOnChange(res, "title")}
           textContainerStyle={{
+            paddingTop: vw(8),
             backgroundColor: Color.white,
             height: "auto",
             borderWidth: 1,
@@ -55,6 +56,7 @@ const AddSkills = ({ addSkills }: any) => {
           onChangeText={(res) => handleOnChange(res, "experinece")}
           keyboardType="numeric"
           textContainerStyle={{
+            paddingTop: vw(8),
             backgroundColor: Color.white,
             height: vw(80),
             borderWidth: 1,
@@ -67,7 +69,7 @@ const AddSkills = ({ addSkills }: any) => {
           label="Add skill tags"
           placeholder="Add skill tags eg: css,html,java"
           onChangeText={(res) => handleOnChange(res, "skillsSets")}
-          style={{ marginTop: vw(20) }}
+          style={{ marginTop: vw(20), color: Color.greyText }}
           multiline
           textContainerStyle={{
             marginBottom: vw(16),

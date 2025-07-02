@@ -188,15 +188,14 @@ const ClaimRequest = () => {
   };
   return (
     <SafeAreaView style={styles.main}>
-      <GeneralHeader />
-      <Spacer />
-      <Text style={styles.headerText}>Relief Request Request</Text>
+      <GeneralHeader label="Claim Request" />
+        <Spacer />
+      {/* <Text style={styles.headerText}>Relief Request Request</Text> */}
       <KeyboardAwareScrollView
         contentContainerStyle={styles.innerContainer}
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
       >
-        <Spacer largest />
         <H6>Reason of Relief Request</H6>
         <Spacer />
         <TextInputField
@@ -230,6 +229,8 @@ const ClaimRequest = () => {
         <TextInputField
           value={formData.phonenumber}
           label="Phone number"
+          keyboardType="numeric"
+          maxLength={10}
           textContainerStyle={{
             backgroundColor: Color.white,
             borderWidth: 1,

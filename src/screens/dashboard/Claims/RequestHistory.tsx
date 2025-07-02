@@ -19,6 +19,7 @@ import {
   Touchable,
 } from "primitives";
 import React, { memo, useEffect, useRef, useState } from "react";
+import { Linking } from "react-native";
 import {
   FlatList,
   StyleSheet,
@@ -27,6 +28,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 import { useDispatch } from "react-redux";
 import { SCREEN_NAMES } from "router/ScreenNames";
 import { useTypedSelector } from "store";
@@ -187,7 +189,17 @@ const RequestHistory = () => {
             <H7>PDF 1</H7>
           </Row>
           <Row gap={vw(8)}>
-            <Touchable>
+             <Touchable
+              onPress={() => {
+                Linking.openURL('https://www.aeee.in/wp-content/uploads/2020/08/Sample-pdf.pdf').catch((err) =>
+                  Toast.show({
+                    type: "error",
+                    text1: "Failed to open PDF",
+                    text2: "Please try again later.",
+                  })
+                );
+              }}
+            >
               <Svg Component={ICONS.greyEye} style={styles.pdfIcon} />
             </Touchable>
             <Touchable>
@@ -201,7 +213,17 @@ const RequestHistory = () => {
             <H7>PDF 1</H7>
           </Row>
           <Row gap={vw(8)}>
-            <Touchable>
+            <Touchable
+              onPress={() => {
+                Linking.openURL('https://morth.nic.in/sites/default/files/dd12-13_0.pdf').catch((err) =>
+                  Toast.show({
+                    type: "error",
+                    text1: "Failed to open PDF",
+                    text2: "Please try again later.",
+                  })
+                );
+              }}
+            >
               <Svg Component={ICONS.greyEye} style={styles.pdfIcon} />
             </Touchable>
             <Touchable onPress={() => {}}>
@@ -219,7 +241,8 @@ const RequestHistory = () => {
             borderRadius={vw(6)}
             alignItems="center"
             justifyContent="center"
-            height={vw(35)}>
+            height={vw(35)}
+          >
             <H7 color={Color.white} bold>
               Cancel
             </H7>
