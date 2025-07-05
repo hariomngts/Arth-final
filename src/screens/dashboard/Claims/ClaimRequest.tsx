@@ -1,5 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
-import { uploadFile } from "apiServices/apiServices";
+import { BASE_URL, uploadFile } from "apiServices/apiServices";
+import ENDPOINTS from "apiServices/endpoints";
 import { postClaimRequest } from "apiServices/modules/claimsApi";
 import { ICONS } from "assets";
 import axios from "axios";
@@ -40,7 +41,8 @@ const ClaimRequest = () => {
   const navigation: any = useNavigation();
   const { userId } = useTypedSelector((state) => state.userReducer);
   const { token } = useTypedSelector((store) => store.authReducer);
-  const [document, setDocument] = useState([]);
+  type DocumentItem = { documentId: any; name: any };
+  const [document, setDocument] = useState<DocumentItem[]>([]);
   const [formData, setFormData] = useState({
     reason: "",
     name: "",
@@ -111,11 +113,12 @@ const ClaimRequest = () => {
       formData.append("file", {
         uri: file?.[0].uri,
         name: file?.[0]?.name,
-        // type: 'application/pdf',
+        type: file?.[0]?.type || 'application/octet-stream', // default type if unknown
       });
       console.log("formData", formData);
-      const response = await axios.post(
-        "https://arth-api.ngtsindore.com/insureus/s3/upload/file",
+      const fullUrl = (BASE_URL + ENDPOINTS.AuthApi.uploadMedia).replace(/([^:]\/)\/+/g, '$1');
+      console.log("url", fullUrl);
+      const response = await axios.post(fullUrl,
         formData,
         {
           headers: {

@@ -14,6 +14,8 @@ const ENDPOINTS = {
     checkUserName: '/insureus/auth/check/id',
     setFCMToken: '/insureus/notification/token',
     uploadMedia: '/insureus/s3/upload/file',
+    getMediaFile: '/insureus/s3/get/file',
+    getMediaFiles: '/insureus/s3/get/files',
   },
   UserApi: {
     getUsers: '/insureus/test/get',

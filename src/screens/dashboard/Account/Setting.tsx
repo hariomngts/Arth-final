@@ -20,11 +20,9 @@ import {logoutUser} from 'store/slices/auth/authSlice';
 import Color from 'themes/colors';
 import {vh, vw} from 'themes/metrics';
 
-type SettingProps = {
-  ref?: React.Ref<any>;
-};
+type SettingProps = {};
 
-const Setting = ({ref}: SettingProps) => {
+const Setting = (props: SettingProps) => {
   const navigation = useNavigation<any>();
   const dispatch = useTypedDispatch();
 

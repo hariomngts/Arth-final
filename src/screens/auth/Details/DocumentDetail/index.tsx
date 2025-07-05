@@ -1,6 +1,7 @@
 import {CommonActions, useNavigation, useRoute} from '@react-navigation/native';
 import {nanoid} from '@reduxjs/toolkit';
 import {publicApi} from 'apiServices/apiServices';
+import ENDPOINTS from 'apiServices/endpoints';
 import {saveDocumentsAPi} from 'apiServices/modules/authApi';
 import {ICONS} from 'assets';
 import axios from 'axios';
@@ -49,7 +50,7 @@ const DocumentDetail = () => {
       });
       console.log('formData', formData);
       const response = await axios.post(
-        'https://arth-api.ngtsindore.com/insureus/s3/upload/file',
+        ENDPOINTS.AuthApi.uploadMedia,
         formData,
         {
           headers: {

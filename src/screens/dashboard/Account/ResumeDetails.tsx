@@ -71,75 +71,61 @@ const ResumeDetails = (props: Props) => {
       name,
     });
     let formData = new FormData();
+    console.log("formdata = ", formData);
     formData.append("id", documents[0]?.documentId.toString());
     getMediafiles(formData);
-  }, []);
+  }, [details.name, documents]);
   const getMediafiles = (data: any) => {
     dispatch(getMediaFileAction(data)).then((res: any) => {});
   };
-
-  useEffect(() => {
+  console.log("details = ", details);
+ useEffect(() => {
     dispatch(
       getUserResumeAction({
-        params: {
-          userId: userId,
-        },
+        params: { userId },
         success: (res) => {
-          setResumeId(res?.resumeId);
-          //set skilss
-          let temp =
-            res?.categories?.map((item: any) => {
-              return {
+            setResumeId(res?.resumeId);
+            setSkills(
+              res?.categories?.map((item: any) => ({
                 id: item?.categoryId,
                 title: item?.categoryName,
                 experinece: item?.experience,
-                skillsSets: item?.skills.map((item: any) => {
-                  return item;
-                }),
-              };
-            }) || [];
-          console.log(temp);
-          setSkills(temp);
-
-          //set qualifications
-          let temp1 = res?.qualifications?.map((item: any) => {
-            return {
-              id: item?.qualificationId,
-              degreeName: item?.degreeName,
-              schoolName: item?.collegeName,
-              grade: item?.cgpaOrPerc,
-              duration: item?.passingYear,
-            };
-          });
-
-          setQualifications([...temp1]);
-          //set projects
-
-          let temp2 = res?.project?.map((item: any) => {
-            return {
-              id: item?.projectId,
-              name: item?.name,
-              description: item?.description,
-            };
-          });
-          setProjects([...temp2]);
-          // setQualifications(res?.data?.qualifications);
-          // setProjects(res?.data?.project);
-          setDetails({
-            about: res?.about,
-            name: res?.name,
-            contact: res?.contact,
-            email: res?.email,
-            git: res?.githubLink,
-            linkedIn: res?.linkedIn,
-            twitter: res?.twitter,
+                skillsSets: item?.skills,
+              })) || []
+            );
+            setQualifications(
+              res?.qualifications?.map((item: any) => ({
+                id: item?.qualificationId,
+                degreeName: item?.degreeName,
+                schoolName: item?.collegeName,
+                grade: item?.cgpaOrPerc,
+                duration: item?.passingYear,
+              })) || []
+            );
+            setProjects(
+              res?.project?.map((item: any) => ({
+                id: item?.projectId,
+                name: item?.name,
+                description: item?.description,
+                projectDoc: item?.projectDoc || [],
+                thumbNail: item?.thumbNail || [],
+              })) || []
+            );
+            setDetails({
+              about: res?.about,
+              name: res?.name,
+              contact: res?.contact,
+              email: res?.email,
+              git: res?.githubLink,
+              linkedIn: res?.linkedIn,
+              twitter: res?.twitter,
             instagram: res?.instagram,
           });
         },
-        failure: () => {},
+        failure: (err) => console.error("Fetch resume failed", err),
       })
     );
-  }, []);
+  }, [dispatch, userId]);
 
   const onPressAddSkill = () => {
     bottomSheetRef?.current?.show();
@@ -245,101 +231,67 @@ const ResumeDetails = (props: Props) => {
   const onPressUpdate = () => {
     let payload: any = {};
 
-    if (details.name !== resumeDetails?.name) {
-      payload.name = details.name;
-    }
-    if (details.about !== resumeDetails?.about) {
-      payload.about = details.about;
-    }
-    if (details.contact !== resumeDetails?.contact) {
+    if (details.name !== resumeDetails?.name) payload.name = details.name;
+    if (details.about !== resumeDetails?.about) payload.about = details.about;
+    if (details.contact !== resumeDetails?.contact)
       payload.contact = details.contact;
-    }
-    if (details.instagram !== resumeDetails?.instagram) {
+    if (details.instagram !== resumeDetails?.instagram)
       payload.instagram = details.instagram;
-    }
-    if (details.linkedIn !== resumeDetails?.linkedIn) {
+    if (details.linkedIn !== resumeDetails?.linkedIn)
       payload.linkedIn = details.linkedIn;
-    }
-    if (details.twitter !== resumeDetails?.twitter) {
+    if (details.twitter !== resumeDetails?.twitter)
       payload.twitter = details.twitter;
-    }
-    if (details.git !== resumeDetails?.githubLink) {
+    if (details.git !== resumeDetails?.githubLink)
       payload.githubLink = details.git;
-    }
 
     if (
       skills.length > 0 &&
       skills.length !== resumeDetails?.categories?.length
     ) {
-      payload.categories = skills.map((item: any) => {
-        if (item?.hasOwnProperty("categoryId") && !!item.categoryId) {
-          return {
-            experience: item.experinece,
-            categoryId: item.categoryId,
-            skills: item.skillsSets.map((i: any) => {
-              return { skillName: i };
-            }),
-          };
-        } else {
-          return {
-            experience: item.experinece,
-            categoryName: item.title,
-            skills: item.skillsSets.map((i: any) => {
-              return { skillName: i };
-            }),
-          };
-        }
-      });
+      payload.categories = skills.map((item) => ({
+        ...(item?.categoryId
+          ? { categoryId: item.categoryId }
+          : { categoryName: item.title }),
+        experience: item.experinece,
+        skills: item.skillsSets.map((i: any) => ({ skillName: i })),
+      }));
     }
 
     if (
       qualifications.length > 0 &&
       qualifications.length !== resumeDetails?.qualifications?.length
     ) {
-      payload.qualifications = qualifications.map((item: any) => {
-        if (item?.hasOwnProperty("qualificationId") && !!item.qualificationId) {
-          return {
-            degreeName: item.degreeName,
-            collegeName: item.schoolName,
-            cgpaOrPerc: item.grade,
-            passingYear: item.duration,
-            qualificationId: item.qualificationId,
-          };
-        } else {
-          return {
-            degreeName: item.degreeName,
-            collegeName: item.schoolName,
-            cgpaOrPerc: item.grade,
-            passingYear: item.duration,
-          };
-        }
-      });
+      payload.qualifications = qualifications.map((item) => ({
+        degreeName: item.degreeName,
+        collegeName: item.schoolName,
+        cgpaOrPerc: item.grade,
+        passingYear: item.duration,
+        ...(item?.qualificationId && { qualificationId: item.qualificationId }),
+      }));
     }
 
     if (
       projects.length > 0 &&
       projects.length !== resumeDetails?.project?.length
     ) {
-      payload.project = projects;
+      payload.project = projects.map((p: any) => ({
+        name: p.name,
+        description: p.description,
+        projectDoc: p.projectDoc || [],
+        thumbNail: p.thumbNail || [],
+      }));
     }
+
+    console.log("payload = ", payload.project);
     if (Object.keys(payload).length > 0) {
       dispatch(
         updateResumeDetailsAction({
-          params: {
-            resumeId: resumeId,
-            ...payload,
-          },
+          params: { resumeId, ...payload },
           success: (res) => {
             console.log("update resume", res);
-            dispatch(
-              getUserResumeAction({
-                params: { userId: userId },
-                success: () => {},
-                failure: () => {},
-              })
-            );
+            dispatch(getUserResumeAction({ params: { userId } }));
           },
-          failure: () => {},
+          failure: (err) => console.error("Update resume failed", err),
         })
       );
     }
