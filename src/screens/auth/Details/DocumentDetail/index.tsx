@@ -271,18 +271,15 @@ const DocumentDetail = () => {
             editable={false}
             isPng
             onChangeText={res => handleOnChange(res, 'name')}
-            leftIcon={state.doc2.name ? ICONS.pdf : ''}
+            leftIcon={state.doc2.name ? ICONS.pdf : 'sdfsd'}
             value={state.doc2.name || ''}
             placeholder={'Please submit last payslip*'}
             style={{fontSize: 12}}
             textContainerStyle={{
               marginTop: normalize(16),
               width: '78%',
-              borderColor:
-                // error.nameError
-                //   ? Color.warningRed
-                //   :
-                Color.primaryBlue,
+              borderColor:Color.primaryBlue,
+              
             }}
           />
           <Touchable

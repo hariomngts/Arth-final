@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   input: {
     width: '96%',
-    color: Color.textBlue,
+    color: 'red',
     fontSize: normalize(16),
   },
   iconStyle: {

@@ -61,6 +61,7 @@ const BaseInput = (props: BaseInputType) => {
           value={value}
           style={[
             styles.input,
+            
             inputCustomStyle,
             {
               borderColor: Color.primaryBlue,

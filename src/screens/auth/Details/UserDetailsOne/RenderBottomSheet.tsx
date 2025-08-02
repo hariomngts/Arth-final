@@ -52,13 +52,13 @@ const RenderBottomSheet = ({label, onSelect = () => {}, sector}: propType) => {
           sector,
           search: val,
         });
-        setFilteredData(response.data);
+        setFilteredData(response.data.data);
       } else {
         let response = await getPositionApi({
           sector,
           search: val,
         });
-        setFilteredData(response.data);
+        setFilteredData(response.data.data);
       }
     } catch (error) {
       console.log(error);
