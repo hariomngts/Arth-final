@@ -15,6 +15,7 @@ export interface UserType {
   resumeDetails?: any;
   notification?: any;
   documents?: any;
+  registerFlag?: string | null;
 }
 
 export interface SetUserBasicDetailType {

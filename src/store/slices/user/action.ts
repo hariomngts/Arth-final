@@ -58,9 +58,9 @@ const getUserAction = createAsyncThunk(
       console.log('res', res);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
-        args?.success(res?.data);
+        args?.success(res?.data?.data);
         return thunkAPI.fulfillWithValue({
-          user: res?.data,
+          user: res?.data.data.user,
         });
       }
       throw new Error('Something went wrong');

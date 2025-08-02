@@ -1,13 +1,13 @@
-import messaging from '@react-native-firebase/messaging';
-import {CommonActions, useNavigation} from '@react-navigation/native';
-import {setAuthorizationToken} from 'apiServices/apiServices';
-import {getUserApi} from 'apiServices/modules/userApi';
-import axios from 'axios';
-import {BaseButton, NavButton} from 'components/Button';
-import OtpErrorModal from 'components/Error/OtpErrorModal';
-import {EmailPhoneInput, PasswordInput} from 'components/Inputs';
-import {showErrorToast, showSuccessToast} from 'components/Toast';
-import {useSimpleReducer} from 'hooks/state';
+import messaging from "@react-native-firebase/messaging";
+import { CommonActions, useNavigation } from "@react-navigation/native";
+import { setAuthorizationToken } from "apiServices/apiServices";
+import { getUserApi } from "apiServices/modules/userApi";
+import axios from "axios";
+import { BaseButton, NavButton } from "components/Button";
+import OtpErrorModal from "components/Error/OtpErrorModal";
+import { EmailPhoneInput, PasswordInput } from "components/Inputs";
+import { showErrorToast, showSuccessToast } from "components/Toast";
+import { useSimpleReducer } from "hooks/state";
 import {
   Column,
   H1,
@@ -17,48 +17,51 @@ import {
   ScrollView,
   Spacer,
   Touchable,
-} from 'primitives';
-import React, {useEffect, useState} from 'react';
-import {SafeAreaView, StyleSheet} from 'react-native';
-import {SCREEN_NAMES} from 'router/ScreenNames';
-import {ModalController} from 'service/modal-controller';
-import {useTypedDispatch} from 'store';
-import {loginAction} from 'store/slices/auth/action';
-import {getUserAction} from 'store/slices/user/action';
-import {setUserDetails} from 'store/slices/user/userSlice';
-import Color from 'themes/colors';
-import {isIOS, normalize, vh, vw} from 'themes/metrics';
-import {permissionComponent} from 'utils';
-import {REGISTER_FLAG} from 'utils/enum';
-import {passwordValidation, validateEmail} from 'utils/regex';
+} from "primitives";
+import React, { useEffect, useState } from "react";
+import { SafeAreaView, StyleSheet } from "react-native";
+import { SCREEN_NAMES } from "router/ScreenNames";
+import { ModalController } from "service/modal-controller";
+import { useTypedDispatch, useTypedSelector } from "store";
+import { loginAction } from "store/slices/auth/action";
+import { getUserAction } from "store/slices/user/action";
+import { setUserDetails } from "store/slices/user/userSlice";
+import Color from "themes/colors";
+import { isIOS, normalize, vh, vw } from "themes/metrics";
+import { permissionComponent } from "utils";
+import { REGISTER_FLAG } from "utils/enum";
+import { passwordValidation, validateEmail } from "utils/regex";
 
 const Login = () => {
   const initialState = {
-    userName: '',
-    password: '',
-    userNameError: '',
-    passwordError: '',
+    userName: "",
+    password: "",
+    userNameError: "",
+    passwordError: "",
   };
   const [state, updateState] = useSimpleReducer(initialState);
   const [loading, setLoading] = useState<boolean>(false);
-  const {userName, password} = state;
+  const { userName, password } = state;
   const navigator = useNavigation<any>();
   const dispatch = useTypedDispatch();
-
+  const data = useTypedSelector((state) => state.userReducer);
   async function handleLogin() {
-    console.log('handleLogin');
+    console.log("handleLogin");
     setLoading(true);
     dispatch(
       loginAction({
-        params: {email: userName, password: password},
-        success: async res => {
-          console.log('resaa=====>>>. Hariom', res);
-          const {user} = res;
+        params: { email: userName, password: password },
+        success: async (res) => {
+          console.log("resaa=====>>>. Ankit", res);
+          const { user } = res;
           dispatch(setUserDetails(user));
 
-          await setAuthorizationToken(res?.accessToken);
-          setLoading(false);
-          showSuccessToast({label: 'Success', description: 'Login Successful'});
+          // await setAuthorizationToken(res?.accessToken);
+          // setLoading(false);
+          // showSuccessToast({
+          //   label: "Success",
+          //   description: "Login Successful",
+          // });
           // dispatch(
           //   getUserAction({
           //     params: {userId: res.userId},
@@ -77,17 +80,17 @@ const Login = () => {
           } else if (user.registerFlag === REGISTER_FLAG.CTC_DETAILS_PAGE) {
             navigator.replace(SCREEN_NAMES.AuthStack, {
               screen: SCREEN_NAMES.UserDetailsTwo,
-              params: {policyProofId: user?.policies[0]?.policyProofId},
+              params: { policyProofId: user?.policies[0]?.policyProofId },
             });
           } else if (user.registerFlag === REGISTER_FLAG.EPF_DETAILS_PAGE) {
             navigator.replace(SCREEN_NAMES.AuthStack, {
               screen: SCREEN_NAMES.EpfDetails,
-              params: {ctcId: user?.policies[0]?.ctcDetails?.ctcId},
+              params: { ctcId: user?.policies[0]?.ctcDetails?.ctcId },
             });
           } else if (user.registerFlag === REGISTER_FLAG.DOCUMENTS_PAGE) {
             navigator.replace(SCREEN_NAMES.AuthStack, {
               screen: SCREEN_NAMES.DocumentDetail,
-              params: {policyProofId: user?.policies[0]?.policyProofId},
+              params: { policyProofId: user?.policies[0]?.policyProofId },
             });
           } else if (user.registerFlag === REGISTER_FLAG.DATA_SAVED) {
             navigator.replace(SCREEN_NAMES.Dashboard);
@@ -105,19 +108,19 @@ const Login = () => {
         // },
         failure: (err: string) => {
           setLoading(false);
-          err.includes('Email') &&
+          err.includes("Email") &&
             updateState({
               ...state,
-              userNameError: 'Ugh Oh! Seems like a Wrong Userid or Email',
+              userNameError: "Ugh Oh! Seems like a Wrong Userid or Email",
             });
-          err.includes('Password') &&
+          err.includes("Password") &&
             updateState({
               ...state,
-              passwordError: 'Ugh Oh! Seems like a wrong Password',
+              passwordError: "Ugh Oh! Seems like a wrong Password",
             });
-          showErrorToast({label: 'Error', description: err});
+          showErrorToast({ label: "Error", description: err });
         },
-      }),
+      })
     );
   }
 
@@ -125,9 +128,9 @@ const Login = () => {
     if (validateEmail(state.userName)) {
       handleLogin();
     } else if (!validateEmail(state.userName)) {
-      updateState({...state, userNameError: 'Enter a valid email'});
+      updateState({ ...state, userNameError: "Enter a valid email" });
     } else {
-      updateState({...state, passwordError: 'Enter a valid email'});
+      updateState({ ...state, passwordError: "Enter a valid email" });
     }
   };
 
@@ -141,7 +144,8 @@ const Login = () => {
       <Spacer />
       <ScrollView
         paddingHorizontal={normalize(24)}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+      >
         <H1 color={Color.textBlue} bold>
           Login
         </H1>
@@ -150,35 +154,35 @@ const Login = () => {
         <Spacer />
         <EmailPhoneInput
           onChangeText={(e: any) => {
-            updateState({userName: e, userNameError: ''});
+            updateState({ userName: e, userNameError: "" });
           }}
           errorText={state.userNameError}
           returnKeyType="next"
           value={userName}
-          getInputType={type => {
-            updateState({creditialType: type, isPhone: type === 'phone'});
+          getInputType={(type) => {
+            updateState({ creditialType: type, isPhone: type === "phone" });
           }}
           onPress={() => {}}
         />
         <PasswordInput
           returnKeyType="done"
-          textContainerStyle={{marginVertical: 24}}
+          textContainerStyle={{ marginVertical: 24 }}
           onChangeText={(e: any) => {
-            updateState({password: e, passwordError: ''});
+            updateState({ password: e, passwordError: "" });
           }}
           value={password}
           errorText={state.passwordError}
         />
         <Touchable onPress={onPressForgotPassword} alignSelf="flex-end">
           <H8 {...styles.forgotPass} bold>
-            {' '}
+            {" "}
             Forgot password
           </H8>
         </Touchable>
         <Spacer />
         <Row center>
           <H8 color={Color.midGrey}>Dont have an account?</H8>
-          <Touchable onPress={() => navigator?.navigate('AddEmail')}>
+          <Touchable onPress={() => navigator?.navigate("AddEmail")}>
             <H8 bold color={Color.textBlue}>
               Sign up?
             </H8>
@@ -234,20 +238,20 @@ const styles = StyleSheet.create({
     color: Color.textGrey,
     lineHeight: normalize(24),
     paddingRight: normalize(12),
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
   },
   forgotPass: {
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
     color: Color.textBlue,
     lineHeight: normalize(21),
   },
   baseButton: {
-    fontFamily: 'CircularStd-Bold',
+    fontFamily: "CircularStd-Bold",
     fontSize: normalize(16),
     // backgroundColor: '#70AEE6',
   },
   orContinue: {
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
     lineHeight: normalize(22),
     letterSpacing: 1,
     color: Color.midGrey,

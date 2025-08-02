@@ -1,40 +1,40 @@
-import {useNavigation, useRoute} from '@react-navigation/native';
+import { useNavigation, useRoute } from "@react-navigation/native";
 import {
   validateEmailWithOtpApi,
   validatePhonewithOtpAPi,
-} from 'apiServices/modules/authApi';
-import {BaseButton, NavButton} from 'components/Button';
-import {ErrorView, Errorbox} from 'components/Error';
-import OtpErrorModal from 'components/Error/OtpErrorModal';
-import {OtpView} from 'components/OTP';
-import {showErrorToast, showSuccessToast} from 'components/Toast';
-import {useSimpleReducer} from 'hooks/state';
-import {Column, H1, H7, Spacer} from 'primitives';
-import React, {useEffect, useRef, useState} from 'react';
-import {SafeAreaView, ScrollView, StyleSheet} from 'react-native';
-import {useTypedDispatch} from 'store';
-import {setUserDetails} from 'store/slices/user/userSlice';
-import Color from 'themes/colors';
-import {isIOS, normalize, vh, vw} from 'themes/metrics';
+} from "apiServices/modules/authApi";
+import { BaseButton, NavButton } from "components/Button";
+import { ErrorView, Errorbox } from "components/Error";
+import OtpErrorModal from "components/Error/OtpErrorModal";
+import { OtpView } from "components/OTP";
+import { showErrorToast, showSuccessToast } from "components/Toast";
+import { useSimpleReducer } from "hooks/state";
+import { Column, H1, H7, Spacer } from "primitives";
+import React, { useEffect, useRef, useState } from "react";
+import { SafeAreaView, ScrollView, StyleSheet } from "react-native";
+import { useTypedDispatch } from "store";
+import { setUserDetails } from "store/slices/user/userSlice";
+import Color from "themes/colors";
+import { isIOS, normalize, vh, vw } from "themes/metrics";
 
 const VerifyOtp = () => {
   const [state, updateState] = useSimpleReducer({
-    code: '',
-    error: '',
+    code: "",
+    error: "",
     loading: false,
   });
   const navigator = useNavigation<any>();
   const routeParams = useRoute<any>()?.params;
-  console.log('routeParams', routeParams);
+  console.log("routeParams", routeParams);
   const errorRef = useRef<any>(null);
   const [showOtpError, setShowOtpError] = useState<boolean>(false);
   const dispatch = useTypedDispatch();
   useEffect(() => {
     return () => {
       updateState({
-        code: '',
-        error: '',
-        apiError: '',
+        code: "",
+        error: "",
+        apiError: "",
         loading: false,
       });
     };
@@ -42,26 +42,26 @@ const VerifyOtp = () => {
 
   const validateEmailWithOtp = async () => {
     try {
-      console.log('idhr');
+      console.log("idhr");
       const response = await validateEmailWithOtpApi({
         email: routeParams?.email,
         otp: state.code,
       });
-      console.log('response', response);
+      console.log("response", response);
       if (response.data.success) {
-        updateState({...state, loading: false});
-        dispatch(setUserDetails({email: routeParams?.email}));
+        updateState({ ...state, loading: false });
+        dispatch(setUserDetails({ email: routeParams?.email }));
         showSuccessToast({
-          label: 'Success',
-          description: 'OTP verified successfully.',
+          label: "Success",
+          description: "OTP verified successfully.",
         });
-        navigator.navigate('PhoneNumber');
+        navigator.navigate("PhoneNumber");
       }
     } catch (error: any) {
-      console.log('error', error);
-      updateState({...state, apiError: error.message, loading: false});
+      console.log("error", error);
+      updateState({ ...state, apiError: error.message, loading: false });
       // setTimeout(() => errorRef?.current?.showError(), 200);
-      showErrorToast({label: 'Error', description: error.message});
+      showErrorToast({ label: "Error", description: error.message });
     }
   };
 
@@ -71,30 +71,30 @@ const VerifyOtp = () => {
         phoneNumber: routeParams?.phoneNumber,
         otp: state.code,
       });
-      console.log('response', response);
+      console.log("response", response);
       if (response?.data?.success) {
-        updateState({...state, loading: false});
-        dispatch(setUserDetails({phoneNumber: routeParams?.phoneNumber}));
+        updateState({ ...state, loading: false });
+        dispatch(setUserDetails({ phoneNumber: routeParams?.phoneNumber }));
         showSuccessToast({
-          label: 'Success',
-          description: 'OTP verified successfully.',
+          label: "Success",
+          description: "OTP verified successfully.",
         });
-        navigator.navigate('Password');
+        navigator.navigate("Password");
       }
     } catch (error: any) {
-      console.log('error', error);
-      updateState({...state, apiError: error.message, loading: false});
+      console.log("error", error);
+      updateState({ ...state, apiError: error.message, loading: false });
     }
   };
 
   const onPressContinue = () => {
     // errorRef?.current?.showError();
     if (state.code.length < 6) {
-      updateState({...state, error: 'Please enter a valid OTP'});
+      updateState({ ...state, error: "Please enter a valid OTP" });
       setShowOtpError(true);
     } else {
-      updateState({...state, loading: true});
-      routeParams.comingFrom === 'Email'
+      updateState({ ...state, loading: true });
+      routeParams.comingFrom === "Email"
         ? validateEmailWithOtp()
         : validatePhonelWithOtp();
       // navigator.navigate('Password');
@@ -102,7 +102,7 @@ const VerifyOtp = () => {
   };
 
   const onSetCode = (codee: string) => {
-    updateState({...state, code: codee, error: ''});
+    updateState({ ...state, code: codee, error: "" });
   };
   const onFillCode = () => {};
 
@@ -116,15 +116,16 @@ const VerifyOtp = () => {
       />
       <Spacer largest />
       <ScrollView
-        contentContainerStyle={{paddingHorizontal: normalize(24)}}
-        keyboardShouldPersistTaps="handled">
+        contentContainerStyle={{ paddingHorizontal: normalize(24) }}
+        keyboardShouldPersistTaps="handled"
+      >
         <H1 color={Color.textBlue} bold>{`Verify your ${
-          routeParams.comingFrom === 'Email' ? 'email address' : 'phone number'
+          routeParams.comingFrom === "Email" ? "email address" : "phone number"
         }`}</H1>
         <Spacer small />
         <H7 {...styles.loginDes}>
           {`Please enter the code we have send to ${
-            routeParams.comingFrom === 'Email'
+            routeParams.comingFrom === "Email"
               ? routeParams?.email
               : routeParams?.phoneNumber
           }`}
@@ -139,7 +140,10 @@ const VerifyOtp = () => {
           setCode={(res: any) => onSetCode(res)}
         />
         {state.error && (
-          <ErrorView label={state.error} customStyle={{alignSelf: 'center'}} />
+          <ErrorView
+            label={state.error}
+            customStyle={{ alignSelf: "center" }}
+          />
         )}
         <Errorbox label={state.apiError} ref={errorRef} />
       </ScrollView>
@@ -195,21 +199,21 @@ const styles = StyleSheet.create({
     color: Color.textGrey,
     lineHeight: normalize(24),
     paddingRight: normalize(12),
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
   },
   forgotPass: {
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
     color: Color.textBlue,
     lineHeight: normalize(21),
   },
   baseButton: {
-    fontFamily: 'CircularStd-Bold',
+    fontFamily: "CircularStd-Bold",
     fontSize: normalize(16),
     // marginVertical: normalize(32),
     // backgroundColor: '#70AEE6',
   },
   orContinue: {
-    fontFamily: 'CircularStd-Book',
+    fontFamily: "CircularStd-Book",
     lineHeight: normalize(22),
     letterSpacing: 1,
     color: Color.midGrey,
@@ -217,5 +221,5 @@ const styles = StyleSheet.create({
   },
 });
 function setOtp(arg0: (prev: any) => any) {
-  throw new Error('Function not implemented.');
+  throw new Error("Function not implemented.");
 }
