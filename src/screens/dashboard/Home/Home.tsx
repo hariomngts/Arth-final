@@ -1,8 +1,8 @@
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import {ICONS, IMAGES} from 'assets';
-import {Column, H5, H8, H9, Row, ScrollView, Spacer, Svg} from 'primitives';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { ICONS, IMAGES } from 'assets';
+import { Column, H5, H8, H9, Row, ScrollView, Spacer, Svg } from 'primitives';
 import H10 from 'primitives/Typography/H10';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Animated,
   Image,
@@ -14,21 +14,21 @@ import {
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Swiper from 'react-native-swiper';
-import {SCREEN_NAMES} from 'router/ScreenNames';
-import {useTypedDispatch, useTypedSelector} from 'store';
+import { SCREEN_NAMES } from 'router/ScreenNames';
+import { useTypedDispatch, useTypedSelector } from 'store';
 import {
   getAllUserPlansAction,
   getUserNotificaionsAction,
 } from 'store/slices/user/action';
 import Color from 'themes/colors';
-import {normalize, vh, vw} from 'themes/metrics';
+import { normalize, vh, vw } from 'themes/metrics';
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigation: any = useNavigation();
   const dispatch = useTypedDispatch();
-  const {userId, myPlans} = useTypedSelector(state => state.userReducer);
+  const { userId, myPlans } = useTypedSelector(state => state.userReducer);
 
   const onPressPlans = (plan: string) => {
     navigation.navigate(SCREEN_NAMES.CommonStack, {
@@ -46,7 +46,7 @@ const Home = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getAllUserPlansAction({params: {userId}}));
+      dispatch(getAllUserPlansAction({ params: { userId } }));
     }, [dispatch, userId]),
   );
   useEffect(() => {
@@ -55,8 +55,8 @@ const Home = () => {
         params: {
           userId: userId,
         },
-        success: () => {},
-        failure: () => {},
+        success: () => { },
+        failure: () => { },
       }),
     );
   }, [userId, dispatch]);
@@ -69,23 +69,23 @@ const Home = () => {
         style={styles.cardWrapper}>
         <LinearGradient
           style={styles.plansCard}
-          start={{x: 0, y: 0}}
+          start={{ x: 0, y: 0 }}
           colors={
             item.name === 'Gold'
               ? ['#FDC131', '#97731D']
               : item.name === 'Sliver'
-              ? ['#C0C0C0', '#A9A9A9', '#808080']
-              : ['#F4923B', '#763B05']
+                ? ['#C0C0C0', '#A9A9A9', '#808080']
+                : ['#F4923B', '#763B05']
           }>
           <Column height={'100%'} width={'100%'} backgroundColor={'#F1F1F1'}>
             <LinearGradient
-              start={{x: 0, y: 0}}
+              start={{ x: 0, y: 0 }}
               colors={
                 item.name === 'Gold'
                   ? ['#FDD540', '#FDA81D', '#FB8D09']
                   : item.name === 'Sliver'
-                  ? ['#C0C0C0', '#A9A9A9', '#808080']
-                  : ['#FFA453', '#E88022', '#D96903']
+                    ? ['#C0C0C0', '#A9A9A9', '#808080']
+                    : ['#FFA453', '#E88022', '#D96903']
               }
               style={styles.titleCard}>
               <H8 bold color="#fff" marginLeft={vw(25)}>
@@ -98,7 +98,7 @@ const Home = () => {
                   Premium Rate: 23%
                 </H9>
                 <View style={styles.barView}>
-                  <Animated.View style={[styles.colorBar, {width: '23%'}]} />
+                  <Animated.View style={[styles.colorBar, { width: '23%' }]} />
                 </View>
               </Row>
               <Row justifyContent="space-between">
@@ -106,7 +106,7 @@ const Home = () => {
                   Monthly Payout: ₹ {item.monthlyPremiumAmount}
                 </H9>
                 <View style={styles.barView}>
-                  <Animated.View style={[styles.colorBar, {width: '23%'}]} />
+                  <Animated.View style={[styles.colorBar, { width: '23%' }]} />
                 </View>
               </Row>
             </Column>
@@ -154,7 +154,7 @@ const Home = () => {
           <ICONS.bell />
         </TouchableOpacity>
       </View>
-      <ScrollView contentContainerStyle={{paddingBottom: vw(50)}}>
+      <ScrollView contentContainerStyle={{ paddingBottom: vw(50) }}>
         <View
           style={{
             height: vh(250),
@@ -167,30 +167,30 @@ const Home = () => {
             loop={true}
             index={0}
             paginationStyle={{ bottom: 0 }}
-            // showsPagination
+          // showsPagination
           >
             <Pressable
-              style={{width: vw(378), height: vh(200)}}
-              onPress={() => {}}>
+              style={{ width: vw(378), height: vh(200) }}
+              onPress={() => { }}>
               <Image
                 source={IMAGES.swiperDummy}
-                style={{width: vw(378), height: vw(200), resizeMode: 'cover'}}
+                style={{ width: vw(378), height: vw(200), resizeMode: 'cover' }}
               />
             </Pressable>
             <Pressable
-              style={{width: vw(378), height: vh(200)}}
-              onPress={() => {}}>
+              style={{ width: vw(378), height: vh(200) }}
+              onPress={() => { }}>
               <Image
                 source={IMAGES.swiperDummy}
-                style={{width: vw(378), height: vh(200), resizeMode: 'cover'}}
+                style={{ width: vw(378), height: vh(200), resizeMode: 'cover' }}
               />
             </Pressable>
             <Pressable
-              style={{width: vw(378), height: vh(200)}}
-              onPress={() => {}}>
+              style={{ width: vw(378), height: vh(200) }}
+              onPress={() => { }}>
               <Image
                 source={IMAGES.swiperDummy}
-                style={{width: vw(378), height: vh(200), resizeMode: 'cover'}}
+                style={{ width: vw(378), height: vh(200), resizeMode: 'cover' }}
               />
             </Pressable>
           </Swiper>
@@ -198,8 +198,15 @@ const Home = () => {
         {/* <Spacer large /> */}
         <H5 marginHorizontal={vw(25)}>Plans for you</H5>
         <Spacer large />
-        <View style={styles.plans}>
+        {/* <View style={styles.plans}>
           {myPlans?.map((item: any) => renderCard(item))}
+        </View> */}
+        <View style={styles.plans}>
+          {Array.isArray(myPlans) && myPlans.length > 0 ? (
+            myPlans.map((item: any) => renderCard(item))
+          ) : (
+            <H9 color="#999" textAlign="center">No plans available</H9>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

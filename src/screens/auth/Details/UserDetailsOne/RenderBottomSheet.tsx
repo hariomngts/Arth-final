@@ -7,7 +7,7 @@ import RenderList from 'components/BottomSearchSheet/RenderList';
 import {BaseInput} from 'components/Inputs';
 import {useDebounce} from 'hooks/debounce';
 import {Column, H1, H6, Row, Spacer} from 'primitives';
-import React, {useCallback, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 interface propType {
   label: string;
@@ -45,8 +45,8 @@ const RenderBottomSheet = ({label, onSelect = () => {}, sector}: propType) => {
     try {
       if (label === 'Sector') {
         let response = await getSectorApi(val);
-        console.log('response', response);
-        setFilteredData(response.data);
+        console.log('response Hariom', response);
+        setFilteredData(response.data.data);
       } else if (label === 'Company') {
         let response = await getCompanyApi({
           sector,
@@ -71,6 +71,10 @@ const RenderBottomSheet = ({label, onSelect = () => {}, sector}: propType) => {
       !!value && getApi(value);
     }, 600);
   };
+
+  useEffect(() => {
+    getApi('');
+  }, [getApi]);
   return (
     <Column>
       <Row>

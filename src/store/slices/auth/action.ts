@@ -58,6 +58,8 @@ const registerUserAction = createAsyncThunk(
     thunkAPI,
   ) => {
     try {
+      console.log("Hariom Chouhan");
+      
       const res = await registerUserApi(args?.params);
       console.log('res', res);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));

@@ -194,6 +194,7 @@ const UserDetailsTwo = () => {
           onChangeText={res => handleOnChange(res, 'currentCTS')}
           value={details.currentCTS}
           placeholder={'Enter your current CTC'}
+          keyboardType="numeric"
           style={{color: 'blue', fontSize: 12}}
           textContainerStyle={{
             marginTop: normalize(16),
@@ -277,6 +278,7 @@ const UserDetailsTwo = () => {
         <BaseInput
           value={details.lastOrgCTC}
           style={{color: 'blue', fontSize: 12}}
+          keyboardType="numeric"
           textContainerStyle={{
             marginTop: normalize(16),
             borderColor: error.lastOrgCTCError

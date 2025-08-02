@@ -298,6 +298,7 @@ const EpfDetails = () => {
         <BaseInput
           value={details.accountNumber}
           style={{color: 'blue', fontSize: 12}}
+          keyboardType="numeric"
           textContainerStyle={{
             marginTop: normalize(16),
             borderColor: error.accountNumberError
@@ -310,6 +311,7 @@ const EpfDetails = () => {
         <BaseInput
           value={details.aadharNumber}
           style={{color: 'blue', fontSize: 12}}
+          keyboardType="numeric"
           textContainerStyle={{
             marginTop: normalize(16),
             borderColor: error.aadharNumberError
@@ -321,8 +323,10 @@ const EpfDetails = () => {
         />
         <BaseInput
           onChangeText={res => handleOnChange(res, 'ifsc')}
-          value={details.ifsc}
+          value={details.ifsc} 
           placeholder={'Bank IFSC'}
+          autoCapitalize="characters"
+          keyboardType="default"
           style={{color: 'blue', fontSize: 12}}
           textContainerStyle={{
             marginTop: normalize(16),

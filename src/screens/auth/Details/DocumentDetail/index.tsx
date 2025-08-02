@@ -1,6 +1,6 @@
 import {CommonActions, useNavigation, useRoute} from '@react-navigation/native';
 import {nanoid} from '@reduxjs/toolkit';
-import {publicApi} from 'apiServices/apiServices';
+import {BASE_URL, publicApi} from 'apiServices/apiServices';
 import ENDPOINTS from 'apiServices/endpoints';
 import {saveDocumentsAPi} from 'apiServices/modules/authApi';
 import {ICONS} from 'assets';
@@ -13,8 +13,10 @@ import {useSimpleReducer} from 'hooks/state';
 import {t} from 'i18next';
 import {Column, H3, H7, Image, Row, Spacer, Svg, Touchable} from 'primitives';
 import React, {useCallback, useState} from 'react';
-import {SafeAreaView} from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import {Platform, SafeAreaView} from 'react-native';
+// import RNBlobUtil from 'react-native-blob-util';
+import RNBlobUtil from 'react-native-blob-util';
+
 import DocumentPicker, {types} from 'react-native-document-picker';
 import FileViewer from 'react-native-file-viewer';
 import RNFS, {StatResult} from 'react-native-fs';
@@ -27,6 +29,7 @@ import {logoutUser} from 'store/slices/auth/authSlice';
 import Color from 'themes/colors';
 import {isIOS, normalize} from 'themes/metrics';
 
+
 const DocumentDetail = () => {
   const navigation = useNavigation();
   const routeParams = useRoute<any>()?.params;
@@ -38,42 +41,73 @@ const DocumentDetail = () => {
     doc3: {name: '', uri: '', id: ''},
   });
   const {token} = useTypedSelector(store => store.authReducer);
+  console.log("token", token);
+  
 
+
+
+  const getRealPath = async (uri: string): Promise<string> => {
+    if (!uri) return '';
+  
+    if (Platform.OS === 'android' && uri.startsWith('content://')) {
+      try {
+        // Try to stat and get actual path
+        const stat = await RNBlobUtil.fs.stat(uri);
+        return stat.path;
+      } catch (err) {
+        console.log('stat failed, fallback to readFile:', err);
+  
+        const base64Data = await RNBlobUtil.fs.readFile(uri, 'base64'); // ✅ this is correct
+        const destPath = `${RNBlobUtil.fs.dirs.DocumentDir}/temp_${Date.now()}.tmp`;
+  
+        await RNBlobUtil.fs.writeFile(destPath, base64Data, 'base64'); // ✅ now this works
+  
+        return destPath;
+      }
+    }
+  
+    return uri;
+  };
+  
+  
   const uploadFile = async (file: any, id: number) => {
-    console.log('uploadFile', file);
     try {
+      const uri = await getRealPath(file?.[0]?.uri);
+  
       const formData = new FormData();
-      formData.append('file', {
+      formData.append("file", {
         uri: file?.[0].uri,
         name: file?.[0]?.name,
-        type: 'application/pdf',
+        type: file?.[0]?.type || 'application/octet-stream', // default type if unknown
       });
-      console.log('formData', formData);
-      const response = await axios.post(
-        ENDPOINTS.AuthApi.uploadMedia,
+  
+      const fullUrl = (BASE_URL + ENDPOINTS.AuthApi.uploadMedia).replace(/([^:]\/)\/+/g, '$1');
+      console.log("url", fullUrl);
+      const response = await axios.post(fullUrl,
         formData,
         {
           headers: {
-            'Content-Type': 'multipart/form-data',
+            "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${token}`,
           },
-        },
+        }
       );
-      console.log('response', response);
+      console.log("response", response);
+
+  
       if (response) {
         updateState(prev => ({
           ...prev,
           [`doc${id}`]: {
             name: file?.[0]?.name,
-            uri: file?.[0]?.uri,
+            uri,
             id: response?.data,
           },
         }));
       }
-      console.log('File uploaded successfully:', response.data, response);
     } catch (error: any) {
+      console.error('Upload error:', error);
       showErrorToast({label: 'Error', description: error.message});
-      console.error('Error uploading file:', error);
     }
   };
 

@@ -47,7 +47,7 @@ const DocumentUpload = () => {
         });
         console.log('formData', formData);
         const response = await axios.post(
-          'https://arth-api.ngtsindore.com/insureus/s3/upload/file',
+          'https://7e2081a627b5.ngrok-free.app/insureus/s3/upload/file',
           formData,
           {
             headers: {
@@ -130,10 +130,12 @@ const DocumentUpload = () => {
     dispatch(
       createOrderAction({
         params: {
-          amount: currentPlan?.monthlyPremiumAmount,
+          // amount: currentPlan?.monthlyPremiumAmount,
+          amount: 1800,
           user: {userId},
           period: 'monthly',
           totalCount: currentPlan?.validityPeriod,
+          plan: currentPlan,
         },
       }),
     )

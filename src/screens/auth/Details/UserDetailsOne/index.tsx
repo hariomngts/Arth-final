@@ -354,7 +354,7 @@ const UserDetailsOne = () => {
               minimumTrackTintColor={Color.textBlue}
               maximumTrackTintColor={Color.borderGrey}
             />
-            <Text style={{textAlign: 'right'}}>
+            <Text style={{textAlign: 'right', color: Color.textBlue}}>
               {!!details.salaryPercentage ? details.salaryPercentage : '0'}%
             </Text>
           </Column>
@@ -379,7 +379,7 @@ const UserDetailsOne = () => {
               minimumTrackTintColor={Color.textBlue}
               maximumTrackTintColor={Color.borderGrey}
             />
-            <Text style={{textAlign: 'right'}}>
+            <Text style={{textAlign: 'right', color: Color.textBlue}}>
               {!!details.months ? details.months : '0'} Months
             </Text>
           </Column>

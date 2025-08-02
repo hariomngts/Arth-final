@@ -272,10 +272,10 @@ const getAllUserPlansAction = createAsyncThunk(
     console.log('args', args);
     try {
       const res = await getAllUserPlans(args?.params);
-      console.log('res', res);
+      console.log('res Hariom', res);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
-        return thunkAPI.fulfillWithValue(res?.data);
+        return thunkAPI.fulfillWithValue(res?.data?.data);
       }
       throw new Error('Something went wrong');
     } catch (error: any) {

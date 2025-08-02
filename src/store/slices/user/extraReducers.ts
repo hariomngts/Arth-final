@@ -34,6 +34,7 @@ export const userExtraReducers = (
     state.notification = action.payload;
   });
   builder.addCase(getAllUserPlansAction.fulfilled, (state, action) => {
+    console.log('action.payload Hariom', action.payload);
     state.myPlans = action.payload;
   });
   builder.addCase(getSubscriptionPlansAction.fulfilled, (state, action) => {

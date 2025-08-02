@@ -52,7 +52,7 @@ const Login = () => {
       loginAction({
         params: {email: userName, password: password},
         success: async res => {
-          console.log('resaa=====>>>.', res);
+          console.log('resaa=====>>>. Hariom', res);
           const {user} = res;
           dispatch(setUserDetails(user));
 

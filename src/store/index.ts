@@ -36,7 +36,7 @@ export const reduxStorage: Storage = {
 const persistConfig = {
   key: 'root',
   storage: reduxStorage,
-  // whitelist: ['authReducer', 'userReducer'],
+  whitelist: ['authReducer', 'userReducer'],
   // blacklist: ['HomeScreenReduce', 'theme', 'CategoryReducer'],
 };
 
