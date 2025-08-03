@@ -14,7 +14,7 @@ type RequestConfigType = AxiosRequestConfig & {
   _retry?: boolean;
 };
 let token = '';
-const BASE_URL = 'https://899131686f94.ngrok-free.app/api/v1/';
+const BASE_URL = 'https://5d5c8460c86c.ngrok-free.app/api/v1/';
 const TEMP_DEVICE_TOKEN = nanoid(5);
 const TEMP_DEVICE_ID = nanoid(5);
 function createAxiosInstance(

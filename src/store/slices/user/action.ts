@@ -55,12 +55,12 @@ const getUserAction = createAsyncThunk(
     console.log('args', args);
     try {
       const res = await getUserApi(args?.params);
-      console.log('res', res);
+      console.log('res get user details', res.data.data);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
         args?.success(res?.data?.data);
         return thunkAPI.fulfillWithValue({
-          user: res?.data.data.user,
+          user: res?.data?.data,
         });
       }
       throw new Error('Something went wrong');
@@ -198,8 +198,8 @@ const getUserResumeAction = createAsyncThunk(
       console.log('res', res);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
-        args?.success(res?.data);
-        return thunkAPI.fulfillWithValue(res?.data);
+        args?.success(res?.data?.data);
+        return thunkAPI.fulfillWithValue(res?.data?.data);
       }
       throw new Error('Something went wrong');
     } catch (error: any) {
@@ -249,8 +249,8 @@ const getUserNotificaionsAction = createAsyncThunk(
       console.log('res', res);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
-        args?.success(res?.data);
-        return thunkAPI.fulfillWithValue(res?.data);
+        args?.success(res?.data.data);
+        return thunkAPI.fulfillWithValue(res?.data.data);
       }
       throw new Error('Something went wrong');
     } catch (error: any) {
@@ -269,13 +269,14 @@ const getAllUserPlansAction = createAsyncThunk(
     },
     thunkAPI,
   ) => {
-    console.log('args', args);
+    console.log('args hey man', args);
     try {
       const res = await getAllUserPlans(args?.params);
-      console.log('res Hariom', res);
+      console.log('res Hariom', res?.data?.data);
+      
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
       if (res?.data) {
-        return thunkAPI.fulfillWithValue(res?.data?.data);
+        return thunkAPI.fulfillWithValue(res?.data?.data?.planInformations);
       }
       throw new Error('Something went wrong');
     } catch (error: any) {

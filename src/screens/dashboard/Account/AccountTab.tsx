@@ -14,7 +14,7 @@ import { vw } from "themes/metrics";
 import Setting from "./Setting";
 
 const AccountTab = () => {
-  const { name, usernameId, bio, git, documents } = useTypedSelector(
+  const { name, usernameId, bio, githubUrl, documents } = useTypedSelector(
     (state) => state.userReducer
   );
   const bottomSheetRef = useRef<any>(null);
@@ -53,6 +53,8 @@ const AccountTab = () => {
               position: "absolute",
               top: vw(8),
               right: vw(8),
+              // padding: 12,
+              // backgroundColor: 'red'
             }}
             onPress={navigateToEditProfile}
           >
@@ -106,7 +108,7 @@ const AccountTab = () => {
                 numberOfLines={1}
                 maxWidth={vw(250)}
               >
-                {git}
+                {githubUrl}
               </H7>
             </Column>
           </Row>

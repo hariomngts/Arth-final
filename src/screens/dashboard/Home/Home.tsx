@@ -45,14 +45,18 @@ const Home = () => {
   };
   const getAllPlansAction = async () => {
     try {
+      console.log("inside getAllPlansAction")
       const response = await axios.get(`${BASE_URL}insureus/plan/all`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      const data = response.data?.data || [];
+      const data = response.data || [];
+      console.log("plans data with Hariom", response);
+      
       setPlans(data);
     } catch (error) {
+      console.log("inside getAllPlansAction catch")
       console.error("Error fetching all plans:", error);
     }
   };
@@ -78,7 +82,7 @@ const Home = () => {
         failure: () => {},
       })
     );
-    getAllPlansAction();
+   // getAllPlansAction();
   }, [userId, dispatch]);
 
   const renderCard = (item: any) => {
@@ -226,18 +230,18 @@ const Home = () => {
         {/* <Spacer large /> */}
         <H5 marginHorizontal={vw(25)}>Plans for you</H5>
         <Spacer large />
-        {/* <View style={styles.plans}>
-          {myPlans?.map((item: any) => renderCard(item))}
-        </View> */}
         <View style={styles.plans}>
+          {myPlans?.map((item: any) => renderCard(item))}
+        </View> 
+        {/* <View style={styles.plans}>
           {Array.isArray(plans) && plans.length > 0 ? (
-            plans.map((item: any) => renderCard(item))
+            plans?.map((item: any) => renderCard(item))
           ) : (
             <H9 color="#999" textAlign="center">
               No plans available
             </H9>
           )}
-        </View>
+        </View> */}
       </ScrollView>
     </SafeAreaView>
   );

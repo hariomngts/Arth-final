@@ -29,9 +29,9 @@ const EditProfile = () => {
     bio,
     documents,
     email,
-    phone,
+    phoneNumber,
     dob,
-    git,
+    githubUrl,
     gender,
     userId,
   } = useTypedSelector((state) => state.userReducer);
@@ -40,21 +40,21 @@ const EditProfile = () => {
     name,
     bio,
     dob: moment(dob, "MM/DD/YYYY"),
-    phone,
+    phoneNumber,
     email,
-    git,
+    githubUrl,
     gender,
   });
 
   const [imageId, setImageId] = useState<any>("");
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState<any>({
-    phone: "",
+    phoneNumber: "",
     name: "",
     dob: "",
     bio: "",
     email: "",
-    git: "",
+    githubUrl: "",
     gender: "",
   });
 
@@ -95,9 +95,9 @@ const EditProfile = () => {
       name,
       bio,
       dob: moment(dob, "MM/DD/YYYY"),
-      phone,
+      phoneNumber,
       email,
-      git,
+      githubUrl,
       gender,
     };
 
@@ -142,9 +142,9 @@ const EditProfile = () => {
       name,
       bio,
       dob: moment(dob, "MM/DD/YYYY"),
-      phone,
+      phoneNumber,
       email,
-      git,
+      githubUrl,
       gender,
     });
   }, []);
@@ -246,7 +246,7 @@ const EditProfile = () => {
         dob: formattedDate,
         bio: details.bio,
         gender: details.gender,
-        githubUrl: details.git,
+        githubUrl: details.githubUrl,
       };
       if (!!imageId) {
         payload.documents = [
@@ -347,7 +347,7 @@ const EditProfile = () => {
             }}
           />
           <TextInputField
-            value={details.phone}
+            value={details.phoneNumber}
             label="Mobile Number"
             editable={false}
             textContainerStyle={{
@@ -361,14 +361,14 @@ const EditProfile = () => {
             }}
           />
           <TextInputField
-            value={details.git}
+            value={details.githubUrl}
             label="GitHub Link"
             ref={(ref) => {
               inputRefs.current[2] = ref;
             }}
             onIconPress={() => inputRefs.current[2].focus()}
             icon={ICONS.editIcon}
-            onChangeText={(res) => handleOnChange(res, "git")}
+            onChangeText={(res) => handleOnChange(res, "githubUrl")}
             textContainerStyle={{
               marginBottom: normalize(16),
               height: normalize(60),

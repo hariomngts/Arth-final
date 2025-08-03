@@ -26,6 +26,7 @@ import { vh, vw } from "themes/metrics";
 
 import AddQualification from "./AddQualification";
 import AddSkills from "./AddSkills";
+import { showErrorToast } from "components/Toast";
 
 type Props = {};
 
@@ -34,6 +35,8 @@ const ResumeDetails = (props: Props) => {
   const { name, userId, resumeDetails, documents } = useTypedSelector(
     (state) => state.userReducer
   );
+  console.log(userId);
+  
   const [resumeId, setResumeId] = useState<any>("");
   const bottomSheetRef = useRef<any>(null);
   const bottomSheetRef1 = useRef<any>(null);
@@ -51,7 +54,7 @@ const ResumeDetails = (props: Props) => {
     email: "",
     contact: "",
     projects: "",
-    git: "",
+    githubUrl: "",
     linkedIn: "",
     twitter: "",
     instagram: "",
@@ -70,10 +73,12 @@ const ResumeDetails = (props: Props) => {
     setDetails({
       name,
     });
-    let formData = new FormData();
-    console.log("formdata = ", formData);
-    formData.append("id", documents[0]?.documentId.toString());
-    getMediafiles(formData);
+    if(documents !=null && documents?.length>0){
+      let formData = new FormData();
+      console.log("formdata = ", formData);
+      formData.append("id", documents[0]?.documentId.toString());
+        getMediafiles(formData);
+    }
   }, [details.name, documents]);
   const getMediafiles = (data: any) => {
     dispatch(getMediaFileAction(data)).then((res: any) => {});
@@ -84,6 +89,7 @@ const ResumeDetails = (props: Props) => {
       getUserResumeAction({
         params: { userId },
         success: (res) => {
+          console.log("inside getUserResumeAction ")
             setResumeId(res?.resumeId);
             setSkills(
               res?.categories?.map((item: any) => ({
@@ -122,7 +128,9 @@ const ResumeDetails = (props: Props) => {
             instagram: res?.instagram,
           });
         },
-        failure: (err) => console.error("Fetch resume failed", err),
+        failure: (err: any) => {
+          console.error("Fetch resume failed", err)
+        }
       })
     );
   }, [dispatch, userId]);
@@ -290,6 +298,7 @@ const ResumeDetails = (props: Props) => {
           success: (res) => {
             console.log("update resume", res);
             dispatch(getUserResumeAction({ params: { userId } }));
+            navigation.goBack();
           },
           failure: (err) => console.error("Update resume failed", err),
         })

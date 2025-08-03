@@ -41,6 +41,7 @@ const ClaimRequest = () => {
   const navigation: any = useNavigation();
   const { userId } = useTypedSelector((state) => state.userReducer);
   const { token } = useTypedSelector((store) => store.authReducer);
+  const [submitLoading, setSubmitLoading] = useState(false)
   type DocumentItem = { documentId: any; name: any };
   const [document, setDocument] = useState<DocumentItem[]>([]);
   const [formData, setFormData] = useState({
@@ -160,6 +161,7 @@ const ClaimRequest = () => {
 
   const dispatch: any = useDispatch();
   const onPresSubmit = () => {
+    setSubmitLoading(true)
     console.log(formData);
     console.log(document);
     let payload = {
@@ -167,6 +169,7 @@ const ClaimRequest = () => {
       name: formData.name,
       phoneNo: formData.phonenumber,
       description: formData.description,
+      claimType: 'GOLD',  //SILVER, GOLD, PLATINUM
       user: {
         userId: userId,
       },
@@ -182,9 +185,11 @@ const ClaimRequest = () => {
         success: (res) => {
           console.log(res);
           navigation.goBack();
+          setSubmitLoading(false)
         },
         failure: (err) => {
           console.log(err);
+          setSubmitLoading(false)
         },
       })
     );
@@ -281,7 +286,7 @@ const ClaimRequest = () => {
                   source={ICONS.pdf}
                   style={{ height: vw(24), width: vw(24) }}
                 />
-                <Spacer />
+                {/* <Spacer /> */}
                 <H6>{item?.name || "documnet"}</H6>
               </Row>
             );
@@ -334,28 +339,11 @@ const ClaimRequest = () => {
         paddingBottom={Platform.OS === "ios" ? vh(0) : vh(24)}
       >
         <BaseButton
-          title="Submit"
+          title={submitLoading ? 'Submiting...' : 'Submit'}
           fontSize={vw(20)}
           bold
-          // onPress={onPresSubmit}
-          onPress={() => {
-            if (
-              formData.reason &&
-              formData.name &&
-              formData.phonenumber &&
-              formData.description
-              // document.length > 0
-            ) {
-              navigation.navigate(SCREEN_NAMES.CommonStack, {
-                screen: SCREEN_NAMES.ClaimRequestSubmit,
-              });
-            } else {
-              showErrorToast({
-                label: "Error",
-                description: "Please fill all the fields and upload documents",
-              });
-            }
-          }}
+          onPress={onPresSubmit}
+          
         />
       </Column>
     </SafeAreaView>

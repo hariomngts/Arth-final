@@ -1,6 +1,6 @@
 export interface UserType {
   dob?: string;
-  git?: string;
+  githubUrl?: string;
   bio?: string;
   name?: string;
   email?: string;
