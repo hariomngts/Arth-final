@@ -7,7 +7,8 @@ import axios from "axios";
 import { BaseButton } from "components/Button";
 import { GeneralHeader } from "components/Header";
 import { BaseInput, TextInputField } from "components/Inputs";
-import { showErrorToast } from "components/Toast";
+import { showErrorToast, showSuccessToast } from "components/Toast";
+import { CaretDownIcon, XIcon } from "phosphor-react-native";
 import {
   Column,
   H5,
@@ -21,6 +22,8 @@ import {
 } from "primitives";
 import React, { useCallback, useState } from "react";
 import {
+  FlatList,
+  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -37,11 +40,16 @@ import { submitClaimRequest } from "store/slices/claims/action";
 import Color from "themes/colors";
 import { vh, vw } from "themes/metrics";
 
+const plansData = ["GOLD", "SILVER", "PLATINUM"];
+
 const ClaimRequest = () => {
   const navigation: any = useNavigation();
   const { userId } = useTypedSelector((state) => state.userReducer);
   const { token } = useTypedSelector((store) => store.authReducer);
   const [submitLoading, setSubmitLoading] = useState(false)
+  const [showNameDropdown, setShowNameDropdown] = useState(false);
+  const [preferredName, setPreferredName] = useState('');
+  const dispatch: any = useDispatch();
   type DocumentItem = { documentId: any; name: any };
   const [document, setDocument] = useState<DocumentItem[]>([]);
   const [formData, setFormData] = useState({
@@ -56,55 +64,75 @@ const ClaimRequest = () => {
     phonenumberrError: false,
     descriptionError: false,
   });
-  const validateValues = (value: any) => {
-    if (value.length > 0) return false;
-  };
-  const handleOnChange = (text: string, type: string) => {
-    switch (type) {
-      case "reason":
-        setFormData((prevState: any) => ({
-          ...prevState,
-          [type]: text,
-        }));
-        setError((prevState: any) => ({
-          ...prevState,
-          nameError: validateValues(text),
-        }));
-        break;
-      case "name":
-        setFormData((prevState: any) => ({
-          ...prevState,
-          [type]: text,
-        }));
-        setError((prevState: any) => ({
-          ...prevState,
-          holderNameError: validateValues(text),
-        }));
-        break;
-      case "phonenumber":
-        setFormData((prevState: any) => ({
-          ...prevState,
-          [type]: text,
-        }));
-        setError((prevState: any) => ({
-          ...prevState,
-          accountNumberError: validateValues(text),
-        }));
-        break;
-      case "description":
-        setFormData((prevState: any) => ({
-          ...prevState,
-          [type]: text,
-        }));
-        setError((prevState: any) => ({
-          ...prevState,
-          aadharNumberError: validateValues(text),
-        }));
-        break;
+  const validateValues = (value: string) => value.trim().length === 0;
 
-      default:
-        break;
-    }
+  const handleNameSelect = (selected: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      name: selected,
+    }));
+    setShowNameDropdown(false);
+  };
+  // const handleOnChange = (text: string, type: string) => {
+  //   switch (type) {
+  //     case "reason":
+  //       setFormData((prevState: any) => ({
+  //         ...prevState,
+  //         [type]: text,
+  //       }));
+  //       setError((prevState: any) => ({
+  //         ...prevState,
+  //         nameError: validateValues(text),
+  //       }));
+  //       break;
+  //     case "name":
+  //       setFormData((prevState: any) => ({
+  //         ...prevState,
+  //         [type]: text,
+  //       }));
+  //       setError((prevState: any) => ({
+  //         ...prevState,
+  //         holderNameError: validateValues(text),
+  //       }));
+  //       break;
+  //     case "phonenumber":
+  //       setFormData((prevState: any) => ({
+  //         ...prevState,
+  //         [type]: text, 
+  //       }));
+  //       setError((prevState: any) => ({
+  //         ...prevState,
+  //         accountNumberError: validateValues(text),
+  //       }));
+  //       break;
+  //     case "description":
+  //       setFormData((prevState: any) => ({
+  //         ...prevState,
+  //         [type]: text,
+  //       }));
+  //       setError((prevState: any) => ({
+  //         ...prevState,
+  //         aadharNumberError: validateValues(text),
+  //       }));
+  //       break;
+
+  //     default:
+  //       break;
+  //   }
+  // };
+
+  const handleOnChange = (text: string, type: keyof typeof formData) => {
+    setFormData((prev) => ({ ...prev, [type]: text }));
+    const keyMap: any = {
+      reason: "reasonError",
+      name: "nameError",
+      phonenumber: "phonenumberError",
+      description: "descriptionError",
+    };
+    setError((prev: any) => ({
+      ...prev,
+      [keyMap[type]]: validateValues(text),
+    }));
   };
 
   const uploadFile = async (file: any, id: number) => {
@@ -129,12 +157,19 @@ const ClaimRequest = () => {
         }
       );
       console.log("response", response);
-      if (response) {
-        let temp = [...document];
-        temp.push({ documentId: response?.data, name: file?.[0]?.name });
-        setDocument(temp);
+      if (response?.data) {
+        const uploadedDoc = {
+          documentId: response.data,
+          name: file?.[0]?.name,
+        };
+
+        setDocument((prevDocs) => [...prevDocs, uploadedDoc]);
+
+        showSuccessToast({
+          label: "Success",
+          description: "File uploaded successfully",
+        });
       }
-      console.log("File uploaded successfully:", response.data, response);
     } catch (error: any) {
       showErrorToast({ label: "Error", description: error.message });
       console.error("Error uploading file:", error);
@@ -159,9 +194,7 @@ const ClaimRequest = () => {
     }
   }, []);
 
-  const dispatch: any = useDispatch();
   const onPresSubmit = () => {
-    setSubmitLoading(true)
     console.log(formData);
     console.log(document);
     let payload = {
@@ -169,7 +202,6 @@ const ClaimRequest = () => {
       name: formData.name,
       phoneNo: formData.phonenumber,
       description: formData.description,
-      claimType: 'GOLD',  //SILVER, GOLD, PLATINUM
       user: {
         userId: userId,
       },
@@ -177,6 +209,8 @@ const ClaimRequest = () => {
         return { documentId: item.documentId };
       }),
     };
+
+    setSubmitLoading(true)
 
     console.log(payload);
     dispatch(
@@ -197,7 +231,7 @@ const ClaimRequest = () => {
   return (
     <SafeAreaView style={styles.main}>
       <GeneralHeader label="Claim Request" />
-        <Spacer />
+      <Spacer />
       {/* <Text style={styles.headerText}>Relief Request Request</Text> */}
       <KeyboardAwareScrollView
         contentContainerStyle={styles.innerContainer}
@@ -221,19 +255,21 @@ const ClaimRequest = () => {
         <Spacer large />
         <H6>Relief Request By</H6>
         <Spacer />
-        <TextInputField
-          value={formData.name}
-          label="Name"
-          textContainerStyle={{
-            backgroundColor: Color.white,
-            borderWidth: 1,
-            borderColor: Color.primaryBlue,
-            borderRadius: vw(10),
-            marginBottom: vh(18),
-            height: vh(65),
-          }}
-          onChangeText={(res) => handleOnChange(res, "name")}
-        />
+        <TouchableOpacity
+          style={styles.dropdownContainer}
+          onPress={() => setShowNameDropdown(true)}
+        >
+          <Text
+            style={[
+              styles.dropdownText,
+              !formData.name && styles.dropdownPlaceholder,
+            ]}
+          >
+            {formData.name || "Select your claim type"}
+          </Text>
+          <CaretDownIcon size={20} color={"#737373"} />
+        </TouchableOpacity>
+
         <TextInputField
           value={formData.phonenumber}
           label="Phone number"
@@ -260,6 +296,7 @@ const ClaimRequest = () => {
             marginBottom: vh(18),
             height: vh(65),
           }}
+          maxLength={500}
           onChangeText={(res) => handleOnChange(res, "description")}
         />
         <Spacer />
@@ -343,9 +380,47 @@ const ClaimRequest = () => {
           fontSize={vw(20)}
           bold
           onPress={onPresSubmit}
-          
+
         />
       </Column>
+
+
+      {/* Name Dropdown Modal */}
+      <Modal
+        visible={showNameDropdown}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowNameDropdown(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.dropdownModal}>
+            <View style={styles.dropdownHeader}>
+              <Text style={styles.dropdownTitle}>Select Language</Text>
+              <TouchableOpacity onPress={() => setShowNameDropdown(false)}>
+                <XIcon size={24} color={"#000"} />
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={plansData}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.languageOption}
+                  onPress={() => handleNameSelect(item)}
+                >
+                  <Text style={[
+                    styles.languageText,
+                    formData.name === item && styles.selectedLanguageText
+                  ]}>
+                    {item}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -365,5 +440,71 @@ const styles = StyleSheet.create({
     fontSize: vw(28),
     fontWeight: "600",
     marginLeft: vw(23),
+  },
+  dropdownContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: "#000",
+    backgroundColor: Color.white,
+    borderWidth: 1,
+    borderColor: Color.primaryBlue,
+    borderRadius: vw(10),
+    marginBottom: vh(18),
+    height: vh(65),
+  },
+  dropdownText: {
+    flex: 1,
+    fontSize: 16,
+    color: "#000",
+  },
+  dropdownPlaceholder: {
+    color: "#737373",
+  },
+  dropdownModal: {
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    width: '80%',
+    alignSelf: 'center',
+    maxHeight: '70%',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    padding: 16,
+  },
+  dropdownHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  dropdownTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: "#000",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  languageOption: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#A3A3A3",
+  },
+  languageText: {
+    fontSize: 16,
+    color: "#000",
+  },
+  selectedLanguageText: {
+    fontWeight: 'bold',
+    color: Color.blue,
   },
 });

@@ -1,24 +1,30 @@
-import {ICONS} from 'assets';
-import {Column, H5, H7, H8, Row, Spacer, Svg, Touchable} from 'primitives';
+import { BASE_URL } from 'apiServices/apiServices';
+import { ICONS } from 'assets';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import { Column, H5, H7, H8, Row, Spacer, Svg, Touchable } from 'primitives';
 import React from 'react';
-import {memo, useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {ClaimDataModal} from 'store/slices/claims/@types';
+import { memo, useState } from 'react';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import { useTypedSelector } from 'store';
+import { ClaimDataModal } from 'store/slices/claims/@types';
 import Color from 'themes/colors';
-import {vw} from 'themes/metrics';
-import {CLAIMS_STATUS} from 'utils/enum';
+import { vw } from 'themes/metrics';
+import { CLAIMS_STATUS } from 'utils/enum';
 
 const Card = memo(
-  ({claimId, createDate, name, claimStatus}: ClaimDataModal) => {
+  ({ claimId, createDate, name, description, phoneNo, claimStatus, documents, userDetails, onCancelSuccess, }: ClaimDataModal) => {
     const [showFullText, setShowFullText] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const { token } = useTypedSelector((store) => store.authReducer);
     const toggleShowFullText = () => {
       setShowFullText(prev => !prev);
     };
     const toggleIsOpen = () => {
       setIsOpen(prev => !prev);
     };
-    let sampleText = `Dorem ipsum dolor sit amet, consectetur adipiscing elit. Nuncvulputate libero et velit interdum, ac aliquet odio mattis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos`;
+    let sampleText = description;
     const buttonbg = () => {
       switch (claimStatus) {
         case CLAIMS_STATUS.UNDER_REVIEW:
@@ -29,6 +35,8 @@ const Card = memo(
           return Color.textBlue;
         case CLAIMS_STATUS.REJECTED:
           return Color.buttonOrange;
+        case CLAIMS_STATUS.CANCEL:
+          return Color.buttonOrange;
       }
     };
     const btnText = () => {
@@ -38,13 +46,47 @@ const Card = memo(
         case CLAIMS_STATUS.APPROVED:
           return 'Approved';
         case CLAIMS_STATUS.SUBMITTED:
-          return 'Submitted';
+          return 'Cancel';
         case CLAIMS_STATUS.REJECTED:
           return 'Rejected';
         default:
-          return 'cancel';
+          return 'Cancelled';
       }
     };
+
+    const handleCancel = async (claimId: string) => {
+      try {
+        const response = await axios.post(`${BASE_URL}insureus/claim/status`, {
+          claimId,
+          claimStatus: 'CANCEL',
+        }, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        console.log("Code with Hariom Chouhan", response);
+
+        if (response?.data?.statusCode === 200) {
+          Toast.show({
+            type: 'success',
+            text1: 'Claim cancelled successfully',
+          });
+
+          onCancelSuccess?.();
+        } else {
+          throw new Error('Failed to cancel');
+        }
+      } catch (error: any) {
+        console.error("Cancel Error:", error);
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to cancel claim',
+          text2: error?.message || 'Something went wrong',
+        });
+      }
+    };
+
     return (
       <View key={claimId}>
         <Touchable {...styles.arrowContainer} onPress={toggleIsOpen}>
@@ -52,7 +94,7 @@ const Card = memo(
             Component={ICONS.rightCircularArrow}
             style={{
               ...styles.arrowStyle,
-              ...{transform: [{rotate: isOpen ? '-90deg' : '90deg'}]},
+              ...{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] },
             }}
           />
         </Touchable>
@@ -64,63 +106,65 @@ const Card = memo(
             <H5 semibold>Reason of the Relief Request</H5>
             <Row>
               <Svg Component={ICONS.calendar} style={styles.calendarIcon} />
-              <Text style={[styles.subTitleText]}>{'21/05/2024'}</Text>
+              <Text style={[styles.subTitleText]}>{dayjs(createDate).format("DD/MM/YYYY")}</Text>
             </Row>
             <Row>
               <H8 semibold>Relief Request by:</H8>
               <Spacer smallest />
-              <H8>Anish Kulkarni</H8>
+              <H8>{userDetails?.name}</H8>
             </Row>
             <Row>
               <H8 semibold>Phone Number:</H8>
               <Spacer smallest />
-              <H8>+91-7474302974</H8>
+              <H8>{phoneNo}</H8>
             </Row>
             <Column>
               <H8 semibold>Description:</H8>
               <Spacer smallest />
               <H8>
-                {showFullText ? sampleText : sampleText.slice(0, 150) + '...'}
+                {showFullText
+                  ? sampleText
+                  : (sampleText ? sampleText.slice(0, 150) : '') + (sampleText && sampleText.length > 150 ? '...' : '')}
                 {'  '}
-                <H8
+                {(sampleText?.length > 150) && (<H8
                   color={Color.textBlue}
                   underline
                   onPress={toggleShowFullText}>
                   {showFullText ? 'Show Less' : 'View All'}
-                </H8>
+                </H8>)}
               </H8>
             </Column>
-            <H5 semibold>List of Documents submitted:</H5>
-            <Row justifyContent="space-between">
-              <Row gap={vw(8)}>
-                <Svg Component={ICONS.pdfIcon} style={styles.pdfIcon} />
-                <H7>PDF 1</H7>
+            {(documents?.length !== 0) && <H5 semibold>List of Documents submitted:</H5>}
+            {documents && documents?.map((doc) => (
+              <Row justifyContent="space-between" key={doc?.documentId}>
+                <Row gap={vw(8)}>
+                  <Svg Component={ICONS.pdfIcon} style={styles.pdfIcon} />
+                  <H7>{doc?.documentName}</H7>
+                </Row>
+                <Row gap={vw(8)}>
+                  <Touchable
+                    onPress={() => {
+                      Linking.openURL(doc?.documentS3Url).catch((err) =>
+                        Toast.show({
+                          type: "error",
+                          text1: "Failed to open PDF",
+                          text2: "Please try again later.",
+                        })
+                      );
+                    }}
+                  >
+                    <Svg Component={ICONS.greyEye} style={styles.pdfIcon} />
+                  </Touchable>
+                </Row>
               </Row>
-              <Row gap={vw(8)}>
-                <Touchable>
-                  <Svg Component={ICONS.greyEye} style={styles.pdfIcon} />
-                </Touchable>
-                <Touchable>
-                  <Svg Component={ICONS.trash} style={styles.pdfIcon} />
-                </Touchable>
-              </Row>
-            </Row>
-            <Row justifyContent="space-between" marginTop={vw(4)}>
-              <Row gap={vw(8)}>
-                <Svg Component={ICONS.pdfIcon} style={styles.pdfIcon} />
-                <H7>PDF 1</H7>
-              </Row>
-              <Row gap={vw(8)}>
-                <Touchable>
-                  <Svg Component={ICONS.greyEye} style={styles.pdfIcon} />
-                </Touchable>
-                <Touchable onPress={() => {}}>
-                  <Svg Component={ICONS.trash} style={styles.pdfIcon} />
-                </Touchable>
-              </Row>
-            </Row>
+            ))}
+
             <Touchable
-              onPress={() => {}}
+              onPress={
+                claimStatus === CLAIMS_STATUS.SUBMITTED && claimId
+                  ? () => handleCancel(claimId)
+                  : () => { }
+              }
               marginTop={vw(10)}
               backgroundColor={buttonbg()}
               borderRadius={vw(6)}
@@ -154,10 +198,10 @@ const Card = memo(
             onPress={toggleIsOpen}
             style={styles.cardStyle}>
             <Column gap={vw(5)}>
-              <Text style={[styles.titleText]}>{name}</Text>
+              <Text style={[styles.titleText]}>Reason of Claim</Text>
               <Row>
                 <Svg Component={ICONS.calendar} style={styles.calendarIcon} />
-                <Text style={[styles.subTitleText]}>{createDate}</Text>
+                <Text style={[styles.subTitleText]}>{dayjs(createDate).format("DD/MM/YYYY")}</Text>
               </Row>
             </Column>
           </TouchableOpacity>
@@ -211,7 +255,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: vw(14),
     alignItems: 'center',
-    marginVertical: vw(20),
+    marginVertical: vw(10),
     backgroundColor: Color.grey4,
     padding: vw(12),
     width: '100%',
@@ -241,7 +285,7 @@ const styles = StyleSheet.create({
   },
   arrowContainer: {
     position: 'absolute',
-    top: vw(41),
+    top: vw(31),
     right: vw(0),
     zIndex: 10,
   },

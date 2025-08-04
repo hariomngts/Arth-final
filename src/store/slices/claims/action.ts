@@ -39,10 +39,10 @@ export const getClaimRequestAction = createAsyncThunk(
   async (args: any, thunkAPI) => {
     try {
       const res = await getClaimsRequest(args?.params);
-      console.log('res', res);
+      console.log('res', res.data.data);
       // thunkAPI.dispatch(setUser({ ...res?.user, isGuest: false }));
-      if (res?.data) {
-        args?.success(res?.data);
+      if (res?.data?.data) {
+        args?.success(res?.data?.data);
       }
       throw new Error('Something went wrong');
     } catch (error: any) {
